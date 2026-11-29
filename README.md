@@ -15,7 +15,7 @@ pnpm dev          # http://localhost:3000
 
 Copy `.env.example` to `.env.local` and fill in the Supabase project URL and publishable key. Sign-in is required; public sign-ups are off, so staff accounts are created by an administrator.
 
-Patients are real data. The figures on Today (queues, payments, beds, alerts) are labelled examples until Billing, Pharmacy, Laboratory and Wards are built.
+Live at https://tent-of-life.vercel.app. Modules: Today, Patients (records, import), Billing (bills, payments, receipts, HMO claims, end of day, price list), Pharmacy (batches, dispensing), Laboratory (orders, results, reports), Wards (bed board, admissions, discharge) and Settings (staff, hospital details, audit log). See `docs/HANDOVER.md` for go-live steps and roles.
 
 ## Database
 

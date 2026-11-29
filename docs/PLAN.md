@@ -2,7 +2,7 @@
 
 A custom clinic management and medical records system built for **Tent of Life**, a single clinic in Nigeria. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
 
-> Status: Phase 0 done; Phase 1 under way. App shell, design system, Supabase sign-in, staff roles, row-level security, the audit trail, and patient registration and search on real data are built. Today still shows example figures. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
+> Status: **All v1 phases (0–6) are built and deployed** at https://tent-of-life.vercel.app. What's left before go-live is the clinic's own setup (hospital details, prices, opening stock, staff, patient import) and a supervised trial day; see `docs/HANDOVER.md`. Not built yet: Paystack online payments (payments by Paystack are recorded manually with their reference), purchase orders, email/SMS/WhatsApp sending, and an offline mode. Appointments and the doctor's consultation module come later (see **Later**).
 
 ---
 
