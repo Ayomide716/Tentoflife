@@ -118,7 +118,7 @@ export function StaffView({ staff, currentUserId }: { staff: StaffMember[]; curr
                     <div className="flex min-w-0 items-center gap-2">
                       <span className={cn("truncate font-medium", s.active && "text-foreground")}>{s.fullName}</span>
                       {isMe ? (
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-px text-[0.6875rem] font-medium text-muted-foreground">
+                        <span className="shrink-0 rounded bg-muted px-1.5 py-px text-xs font-medium text-muted-foreground">
                           You
                         </span>
                       ) : null}

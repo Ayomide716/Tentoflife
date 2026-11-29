@@ -205,7 +205,7 @@ export function PatientsView({ patients, hmos }: { patients: PatientRow[]; hmos:
                           <span className="flex w-full min-w-0 items-center gap-2">
                             <span className="truncate font-medium">{p.name}</span>
                             {p.allergies.length > 0 ? (
-                              <span className="shrink-0 rounded bg-danger-soft px-1.5 py-px text-[0.6875rem] font-medium text-destructive">
+                              <span className="shrink-0 rounded bg-danger-soft px-1.5 py-px text-xs font-medium text-destructive">
                                 Allergy
                               </span>
                             ) : null}
