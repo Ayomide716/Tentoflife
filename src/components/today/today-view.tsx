@@ -2,8 +2,8 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, CircleAlert, Info } from "lucide-react";
 import { PageHeader, SectionHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
-  DEMO_USER,
   HMO_BILLED_TODAY,
   getAttention,
   getPayments,
@@ -22,7 +22,7 @@ const METHOD_STYLE: Record<Payment["method"], string> = {
   Paystack: "bg-chart-4",
 };
 
-export function TodayView({ now }: { now: Date }) {
+export function TodayView({ now, firstName }: { now: Date; firstName: string }) {
   const queues = getQueues();
   const waiting = queues.reduce((n, q) => n + q.waiting, 0);
   const attention = getAttention();
@@ -30,12 +30,28 @@ export function TodayView({ now }: { now: Date }) {
   return (
     <>
       <PageHeader
-        title={`${greeting(now)}, ${DEMO_USER.firstName}`}
+        title={`${greeting(now)}, ${firstName}`}
         description={
           <>
             {formatLongDate(now)} · <span className="tabular">{waiting}</span> patients waiting across {queues.length}{" "}
             desks
           </>
+        }
+        actions={
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span
+                tabIndex={0}
+                className="rounded-full border border-dashed border-brand-yellow bg-brand-yellow-soft px-2.5 py-0.5 text-xs font-medium text-brand-yellow-ink"
+              >
+                Example figures
+              </span>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-64">
+              Queues, payments, beds and alerts here are examples until Billing, Pharmacy, Laboratory and Wards are
+              built.
+            </TooltipContent>
+          </Tooltip>
         }
       />
 
@@ -199,9 +215,7 @@ function Payments({ now }: { now: Date }) {
                   {formatTime(p.at)}
                 </td>
                 <td className="px-3 py-2">
-                  <Link href={`/patients?open=${p.mrn}`} className="block truncate font-medium hover:underline">
-                    {p.patientName}
-                  </Link>
+                  <span className="block truncate font-medium">{p.patientName}</span>
                 </td>
                 <td className="hidden truncate px-3 py-2 text-muted-foreground md:table-cell">{p.for}</td>
                 <td className="hidden px-3 py-2 text-muted-foreground sm:table-cell">{p.method}</td>

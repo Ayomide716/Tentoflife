@@ -1,24 +1,14 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import { PageContainer } from "@/components/page-header";
-import { PatientsView, type PatientRow } from "@/components/patients/patients-view";
+import { PatientsView } from "@/components/patients/patients-view";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPatients } from "@/lib/demo-data";
-import { ageFrom, formatDate, formatRelativeDay } from "@/lib/format";
+import { listHmos, listPatients } from "@/lib/patients";
 
 export const metadata = { title: "Patients" };
 
 async function Patients() {
-  await io();
-  const now = new Date();
-  const rows: PatientRow[] = getPatients(now).map((p) => ({
-    ...p,
-    name: `${p.firstName} ${p.lastName}`,
-    age: ageFrom(p.dob, now),
-    dobLabel: formatDate(p.dob),
-    lastVisitLabel: formatRelativeDay(p.lastVisit, now),
-  }));
-  return <PatientsView patients={rows} />;
+  const [patients, hmos] = await Promise.all([listPatients(), listHmos()]);
+  return <PatientsView patients={patients} hmos={hmos} />;
 }
 
 export default function PatientsPage() {

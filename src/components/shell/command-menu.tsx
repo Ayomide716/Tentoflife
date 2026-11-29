@@ -15,7 +15,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
-import { getPatients } from "@/lib/demo-data";
+import { searchPatients } from "@/lib/actions/patients";
 import { NAV_MAIN, NAV_SECONDARY } from "./nav";
 
 type Ctx = { open: boolean; setOpen: (open: boolean) => void };
@@ -27,13 +27,7 @@ export function useCommandMenu() {
   return ctx;
 }
 
-// Names, MRNs and phones do not depend on the date, so a fixed anchor is fine here.
-const INDEX = getPatients(new Date(Date.UTC(2026, 0, 1))).map((p) => ({
-  mrn: p.mrn,
-  name: `${p.firstName} ${p.lastName}`,
-  phone: p.phone,
-  sex: p.sex,
-}));
+type Hit = Awaited<ReturnType<typeof searchPatients>>[number];
 
 function isTypingTarget(el: EventTarget | null) {
   if (!(el instanceof HTMLElement)) return false;
@@ -86,15 +80,7 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
   );
 
   const q = query.trim().toLowerCase();
-  const digits = q.replace(/\D/g, "");
-  const patients = q
-    ? INDEX.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.mrn.toLowerCase().includes(q) ||
-          (digits.length >= 3 && p.phone.replace(/\D/g, "").includes(digits)),
-      ).slice(0, 7)
-    : INDEX.slice(0, 4);
+  const { patients, searching } = usePatientSearch(query);
 
   return (
     <CommandMenuContext.Provider value={{ open, setOpen }}>
@@ -113,15 +99,17 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder="Search patients by name, MRN or phone…" />
           <CommandList className="max-h-[min(420px,60vh)]">
-            <CommandEmpty>No patient matches “{query}”. Try the MRN or phone number.</CommandEmpty>
+            <CommandEmpty>
+              {searching ? "Searching…" : `No patient matches “${query}”. Try the MRN or phone number.`}
+            </CommandEmpty>
             {patients.length > 0 && (
-              <CommandGroup heading={q ? "Patients" : "Recent patients"}>
+              <CommandGroup heading="Patients">
                 {patients.map((p) => (
                   <CommandItem key={p.mrn} value={p.mrn} onSelect={() => go(`/patients?open=${p.mrn}`)}>
                     <UserRound />
                     <span className="truncate">{p.name}</span>
                     <span className="ml-auto flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-                      <span className="hidden tabular sm:inline">{p.phone}</span>
+                      {p.phone ? <span className="hidden tabular sm:inline">{p.phone}</span> : null}
                       <span className="font-mono">{p.mrn}</span>
                     </span>
                   </CommandItem>
@@ -178,4 +166,34 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
 
 function matchesAny(q: string, words: string[]) {
   return !q || words.some((w) => w.toLowerCase().includes(q) || q.includes(w.toLowerCase()));
+}
+
+/** Debounced server search; stale responses are ignored. */
+function usePatientSearch(query: string) {
+  const [patients, setPatients] = React.useState<Hit[]>([]);
+  const [searching, setSearching] = React.useState(false);
+  const latest = React.useRef(0);
+
+  React.useEffect(() => {
+    const q = query.trim();
+    const id = ++latest.current;
+    if (!q) {
+      const t = setTimeout(() => {
+        setPatients([]);
+        setSearching(false);
+      }, 0);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(async () => {
+      setSearching(true);
+      const rows = await searchPatients(q).catch(() => [] as Hit[]);
+      if (id === latest.current) {
+        setPatients(rows);
+        setSearching(false);
+      }
+    }, 150);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  return { patients, searching };
 }

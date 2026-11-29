@@ -13,7 +13,19 @@ pnpm install
 pnpm dev          # http://localhost:3000
 ```
 
-Every record on screen is demo data until Supabase is connected. To connect it, copy `.env.example` to `.env.local` and fill in the project's URL and keys.
+Copy `.env.example` to `.env.local` and fill in the Supabase project URL and publishable key. Sign-in is required; public sign-ups are off, so staff accounts are created by an administrator.
+
+Patients are real data. The figures on Today (queues, payments, beds, alerts) are labelled examples until Billing, Pharmacy, Laboratory and Wards are built.
+
+## Database
+
+Supabase (Postgres 17). The schema lives in `supabase/migrations/`, applied in filename order:
+
+- `staff` (one row per login, with a role), `hmos`, `patients` (MRN assigned automatically as `TOL-000001`, …) and `audit_log`
+- Row-level security on every table: only active staff can read or write; anonymous visitors get nothing
+- Every patient insert, update and record view is written to `audit_log` (NDPA); only administrators can read it
+
+`src/lib/supabase/database.types.ts` is generated from the live schema. Regenerate it after a migration from Supabase → Project → API Docs, or with the Supabase CLI: `supabase gen types typescript --project-id fcuxhwveefytpyvpmwmc > src/lib/supabase/database.types.ts`.
 
 ## Checks
 

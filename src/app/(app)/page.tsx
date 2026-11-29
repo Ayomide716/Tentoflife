@@ -1,13 +1,13 @@
 import { Suspense } from "react";
-import { io } from "next/cache";
 import { PageContainer } from "@/components/page-header";
 import { TodayView, TodaySkeleton } from "@/components/today/today-view";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Today" };
 
 async function Today() {
-  await io();
-  return <TodayView now={new Date()} />;
+  const staff = await requireStaff();
+  return <TodayView now={new Date()} firstName={staff.firstName} />;
 }
 
 export default function TodayPage() {

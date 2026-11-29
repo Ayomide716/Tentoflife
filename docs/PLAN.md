@@ -2,7 +2,7 @@
 
 A custom clinic management and medical records system built for **Tent of Life**, a single clinic in Nigeria. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
 
-> Status: Phase 0 in progress. App shell, design system, Today and a demo Patients list are built; Supabase auth, roles and the database come next. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
+> Status: Phase 0 done; Phase 1 under way. App shell, design system, Supabase sign-in, staff roles, row-level security, the audit trail, and patient registration and search on real data are built. Today still shows example figures. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
 
 ---
 
@@ -30,7 +30,7 @@ A custom clinic management and medical records system built for **Tent of Life**
 
 - **App:** Next.js (App Router, React Server Components), TypeScript (strict)
 - **UI:** Tailwind CSS v4, shadcn/ui (Radix) as owned components, Motion for animation, Lucide icons
-- **Data:** Supabase Postgres + Drizzle ORM, with row-level security; Zod validation shared between client and server
+- **Data:** Supabase Postgres with SQL migrations in `supabase/migrations/` and generated TypeScript types, accessed through supabase-js under row-level security; Zod validation shared between client and server
 - **Auth:** Supabase Auth with staff accounts and roles
 - **Files:** Supabase Storage for documents and lab reports
 - **Jobs:** Inngest or Trigger.dev for messaging, PDF generation and claims batches

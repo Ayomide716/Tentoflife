@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BrandMark } from "./brand-mark";
 import { useCommandMenu } from "./command-menu";
 
@@ -37,14 +36,6 @@ export function TopBar() {
       </button>
 
       <div className="ml-auto flex items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="hidden rounded-full border border-dashed border-brand-yellow bg-brand-yellow-soft px-2.5 py-0.5 text-xs font-medium text-brand-yellow-ink md:inline">
-              Demo data
-            </span>
-          </TooltipTrigger>
-          <TooltipContent>Every record shown is invented. Real data arrives when Supabase is connected.</TooltipContent>
-        </Tooltip>
         {onPatients ? null : (
           <Button asChild size="sm" className="h-9 gap-1.5 px-3">
             <Link href="/patients?register=1">
