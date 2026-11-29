@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/form-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { registerPatient } from "@/lib/actions/patients";
@@ -69,7 +70,7 @@ export function RegisterSheet({
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 sm:max-w-md">
+      <SheetContent className="gap-0 sm:max-w-md">
         {open ? <RegisterForm hmos={hmos} onCancel={() => onOpenChange(false)} onRegistered={onRegistered} /> : null}
       </SheetContent>
     </Sheet>
@@ -141,7 +142,7 @@ function RegisterForm({
 
       <div className="flex-1 space-y-4 overflow-y-auto p-5">
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow id="firstName" label="First name" error={err("firstName")}>
+          <FormField id="firstName" label="First name" error={err("firstName")}>
             <Input
               id="firstName"
               autoComplete="off"
@@ -150,8 +151,8 @@ function RegisterForm({
               onChange={(e) => update("firstName", e.target.value)}
               aria-invalid={!!err("firstName")}
             />
-          </FieldRow>
-          <FieldRow id="lastName" label="Surname" error={err("lastName")}>
+          </FormField>
+          <FormField id="lastName" label="Surname" error={err("lastName")}>
             <Input
               id="lastName"
               autoComplete="off"
@@ -159,10 +160,10 @@ function RegisterForm({
               onChange={(e) => update("lastName", e.target.value)}
               aria-invalid={!!err("lastName")}
             />
-          </FieldRow>
+          </FormField>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow id="sex" label="Sex" error={err("sex")}>
+          <FormField id="sex" label="Sex" error={err("sex")}>
             <Select value={draft.sex} onValueChange={(v) => update("sex", v)}>
               <SelectTrigger id="sex" className="w-full" aria-invalid={!!err("sex")}>
                 <SelectValue placeholder="Choose" />
@@ -172,12 +173,12 @@ function RegisterForm({
                 <SelectItem value="M">Male</SelectItem>
               </SelectContent>
             </Select>
-          </FieldRow>
-          <FieldRow id="dob" label="Date of birth" hint="Optional" error={err("dob")}>
+          </FormField>
+          <FormField id="dob" label="Date of birth" hint="Optional" error={err("dob")}>
             <Input id="dob" type="date" value={draft.dob} onChange={(e) => update("dob", e.target.value)} />
-          </FieldRow>
+          </FormField>
         </div>
-        <FieldRow id="phone" label="Phone number" hint="Optional" error={err("phone")}>
+        <FormField id="phone" label="Phone number" hint="Optional" error={err("phone")}>
           <Input
             id="phone"
             type="tel"
@@ -187,9 +188,9 @@ function RegisterForm({
             onChange={(e) => update("phone", e.target.value)}
             aria-invalid={!!err("phone")}
           />
-        </FieldRow>
+        </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow id="coverage" label="Coverage">
+          <FormField id="coverage" label="Coverage">
             <Select value={draft.coverage} onValueChange={(v) => update("coverage", v)}>
               <SelectTrigger id="coverage" className="w-full">
                 <SelectValue />
@@ -203,9 +204,9 @@ function RegisterForm({
                 ))}
               </SelectContent>
             </Select>
-          </FieldRow>
+          </FormField>
           {draft.coverage !== "self" ? (
-            <FieldRow id="enrolleeId" label="Enrollee ID" error={err("enrolleeId")}>
+            <FormField id="enrolleeId" label="Enrollee ID" error={err("enrolleeId")}>
               <Input
                 id="enrolleeId"
                 className="font-mono"
@@ -213,11 +214,11 @@ function RegisterForm({
                 onChange={(e) => update("enrolleeId", e.target.value)}
                 aria-invalid={!!err("enrolleeId")}
               />
-            </FieldRow>
+            </FormField>
           ) : null}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow id="bloodGroup" label="Blood group">
+          <FormField id="bloodGroup" label="Blood group">
             <Select value={draft.bloodGroup} onValueChange={(v) => update("bloodGroup", v)}>
               <SelectTrigger id="bloodGroup" className="w-full">
                 <SelectValue />
@@ -231,8 +232,8 @@ function RegisterForm({
                 ))}
               </SelectContent>
             </Select>
-          </FieldRow>
-          <FieldRow id="genotype" label="Genotype">
+          </FormField>
+          <FormField id="genotype" label="Genotype">
             <Select value={draft.genotype} onValueChange={(v) => update("genotype", v)}>
               <SelectTrigger id="genotype" className="w-full">
                 <SelectValue />
@@ -246,21 +247,21 @@ function RegisterForm({
                 ))}
               </SelectContent>
             </Select>
-          </FieldRow>
+          </FormField>
         </div>
-        <FieldRow id="allergies" label="Allergies" hint="Separate with commas">
+        <FormField id="allergies" label="Allergies" hint="Separate several with commas">
           <Input
             id="allergies"
             placeholder="e.g. Penicillin, groundnuts"
             value={draft.allergies}
             onChange={(e) => update("allergies", e.target.value)}
           />
-        </FieldRow>
+        </FormField>
         <div className="grid grid-cols-2 gap-3">
-          <FieldRow id="nokName" label="Next of kin" hint="Optional">
+          <FormField id="nokName" label="Next of kin" optional>
             <Input id="nokName" value={draft.nokName} onChange={(e) => update("nokName", e.target.value)} />
-          </FieldRow>
-          <FieldRow id="nokPhone" label="Their phone" error={err("nokPhone")}>
+          </FormField>
+          <FormField id="nokPhone" label="Their phone" optional error={err("nokPhone")}>
             <Input
               id="nokPhone"
               type="tel"
@@ -269,7 +270,7 @@ function RegisterForm({
               onChange={(e) => update("nokPhone", e.target.value)}
               aria-invalid={!!err("nokPhone")}
             />
-          </FieldRow>
+          </FormField>
         </div>
         <div className="space-y-1.5 rounded-md border bg-muted/40 p-3">
           <div className="flex items-start gap-2.5">
@@ -307,34 +308,5 @@ function RegisterForm({
         </Button>
       </SheetFooter>
     </form>
-  );
-}
-
-function FieldRow({
-  id,
-  label,
-  hint,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={id} className="flex items-baseline justify-between font-medium">
-        {label}
-        {hint ? <span className="text-xs font-normal text-muted-foreground">{hint}</span> : null}
-      </Label>
-      {children}
-      {error ? (
-        <p className="text-[0.8125rem] text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
   );
 }

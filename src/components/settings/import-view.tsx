@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { CircleCheck, FileSpreadsheet, Loader2, Upload } from "lucide-react";
+import { CircleCheck, Download, FileSpreadsheet, Loader2, Upload } from "lucide-react";
 import { FormError } from "@/components/form-field";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,103 @@ function parseDate(s: string): string | null {
 }
 
 type Parsed = { row: ImportRow | null; problems: string[]; warnings: string[] };
+
+/** Columns of the downloadable template. The headings match the importer's automatic column matching. */
+const TEMPLATE: { heading: string; required?: boolean; how: string; example: string }[] = [
+  { heading: "First name", required: true, how: "As the patient writes it", example: "Adaeze" },
+  { heading: "Surname", required: true, how: "Family name", example: "Okafor" },
+  { heading: "Sex", required: true, how: "F or M (Female / Male also work)", example: "F" },
+  { heading: "Date of birth", how: "Day/month/year", example: "25/12/1990" },
+  { heading: "Phone", how: "11-digit Nigerian mobile", example: "08031234567" },
+  { heading: "Email", how: "", example: "" },
+  { heading: "Address", how: "", example: "" },
+  { heading: "HMO", how: "Leave empty for self-pay", example: "" },
+  { heading: "Enrollee ID", how: "Only if they have an HMO", example: "" },
+  { heading: "Blood group", how: "A+, A-, B+, B-, AB+, AB-, O+ or O-", example: "O+" },
+  { heading: "Genotype", how: "AA, AS, AC, SS or SC", example: "AA" },
+  { heading: "Allergies", how: "Separate with commas", example: "Penicillin" },
+  { heading: "Next of kin", how: "Name", example: "Chinedu Okafor" },
+  { heading: "Next of kin phone", how: "11-digit mobile", example: "08051234567" },
+];
+
+function downloadTemplate() {
+  const csv = TEMPLATE.map((c) => c.heading).join(",") + "\r\n";
+  // The byte-order mark makes Excel open it as UTF-8 (₦, names with accents).
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "tent-of-life-patients-template.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function TemplateSteps({ hmos }: { hmos: { id: number; name: string }[] }) {
+  return (
+    <section className="rounded-lg border bg-card">
+      <ol className="grid divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <li className="p-4 sm:p-5">
+          <span className="text-xs font-medium text-muted-foreground">Step 1</span>
+          <p className="mt-0.5 font-medium">Download the template</p>
+          <p className="mt-1 text-[0.8125rem] text-muted-foreground">A spreadsheet with the right column headings.</p>
+          <Button type="button" variant="outline" className="mt-3 gap-1.5" onClick={downloadTemplate}>
+            <Download />
+            Template (.csv)
+          </Button>
+        </li>
+        <li className="p-4 sm:p-5">
+          <span className="text-xs font-medium text-muted-foreground">Step 2</span>
+          <p className="mt-0.5 font-medium">Fill it in</p>
+          <p className="mt-1 text-[0.8125rem] text-muted-foreground">
+            Open it in Excel or Google Sheets. One patient per row; only first name, surname and sex are required.
+          </p>
+        </li>
+        <li className="p-4 sm:p-5">
+          <span className="text-xs font-medium text-muted-foreground">Step 3</span>
+          <p className="mt-0.5 font-medium">Upload it below</p>
+          <p className="mt-1 text-[0.8125rem] text-muted-foreground">
+            Save as CSV or keep it as .xlsx. You&apos;ll see every row checked before anything is saved.
+          </p>
+        </li>
+      </ol>
+      <details className="group border-t">
+        <summary className="cursor-pointer list-none px-4 py-3 text-[0.8125rem] font-medium text-primary sm:px-5 [&::-webkit-details-marker]:hidden">
+          How to fill each column
+        </summary>
+        <div className="overflow-x-auto px-4 pb-4 sm:px-5">
+          <table className="w-full text-left text-[0.8125rem]">
+            <thead className="text-xs text-muted-foreground">
+              <tr className="border-b">
+                <th className="py-2 pr-3 font-medium">Column</th>
+                <th className="py-2 pr-3 font-medium">How to fill it</th>
+                <th className="hidden py-2 font-medium sm:table-cell">Example</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {TEMPLATE.map((c) => (
+                <tr key={c.heading}>
+                  <td className="py-2 pr-3 font-medium whitespace-nowrap">
+                    {c.heading}
+                    {c.required ? <span className="ml-1 text-destructive">*</span> : null}
+                  </td>
+                  <td className="py-2 pr-3 text-muted-foreground">
+                    {c.heading === "HMO"
+                      ? `One of: ${hmos.map((h) => h.name).join(", ")}. Leave empty for self-pay.`
+                      : c.how || "Optional"}
+                  </td>
+                  <td className="hidden py-2 font-mono text-xs sm:table-cell">{c.example}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="mt-2 text-xs text-muted-foreground">
+            <span className="text-destructive">*</span> Required. Old files with different headings work too:
+            you&apos;ll match the columns after uploading.
+          </p>
+        </div>
+      </details>
+    </section>
+  );
+}
 
 export function ImportView({ hmos }: { hmos: { id: number; name: string }[] }) {
   const [fileName, setFileName] = React.useState<string | null>(null);
@@ -272,6 +369,7 @@ export function ImportView({ hmos }: { hmos: { id: number; name: string }[] }) {
 
   return (
     <div className="space-y-6">
+      {headers.length ? null : <TemplateSteps hmos={hmos} />}
       <label
         className={cn(
           "flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed bg-card px-6 py-10 text-center transition-colors hover:border-primary/40 hover:bg-accent",
@@ -284,11 +382,11 @@ export function ImportView({ hmos }: { hmos: { id: number; name: string }[] }) {
           <Upload className="size-6 text-muted-foreground" />
         )}
         <span className="font-medium">
-          {fileName ? `Loaded ${fileName}: choose another file` : "Choose an Excel (.xlsx) or CSV file"}
+          {fileName ? `Loaded ${fileName}: choose another file` : "Upload the filled template (.csv or .xlsx)"}
         </span>
         <span className="max-w-md text-[0.8125rem] text-muted-foreground">
-          The first row should be column headings such as Name, Sex, Date of birth, Phone, HMO. Nothing is saved until
-          you press Import.
+          Older spreadsheets work too, as long as the first row has column headings. Nothing is saved until you press
+          Import.
         </span>
         <input
           type="file"

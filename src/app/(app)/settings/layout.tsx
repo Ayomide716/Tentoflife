@@ -8,7 +8,7 @@ export default function SettingsLayout({ children }: LayoutProps<"/settings">) {
         tabs={[
           { href: "/settings/staff", label: "Staff" },
           { href: "/settings/hospital", label: "Hospital details" },
-          { href: "/settings/import", label: "Import patients" },
+          { href: "/patients/import", label: "Import patients" },
           { href: "/settings/audit", label: "Audit log" },
         ]}
       />

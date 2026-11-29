@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowDown, ArrowUp, Plus, Search, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ArrowUp, Plus, Search, Upload, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +21,15 @@ const FILTERS = [
 
 type SortKey = "name" | "registered";
 
-export function PatientsView({ patients, hmos }: { patients: PatientRow[]; hmos: { id: number; name: string }[] }) {
+export function PatientsView({
+  patients,
+  hmos,
+  canImport,
+}: {
+  patients: PatientRow[];
+  hmos: { id: number; name: string }[];
+  canImport: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -83,15 +92,25 @@ export function PatientsView({ patients, hmos }: { patients: PatientRow[]; hmos:
         title="Patients"
         description={<span className="tabular">{patients.length} registered</span>}
         actions={
-          <Button onClick={register} className="h-9 gap-1.5">
-            <Plus />
-            Register patient
-          </Button>
+          <>
+            {canImport ? (
+              <Button asChild variant="outline" className="h-9 gap-1.5">
+                <Link href="/patients/import">
+                  <Upload />
+                  Import CSV
+                </Link>
+              </Button>
+            ) : null}
+            <Button onClick={register} className="h-9 gap-1.5">
+              <Plus />
+              Register patient
+            </Button>
+          </>
         }
       />
 
       {patients.length === 0 ? (
-        <FirstRun onRegister={register} />
+        <FirstRun onRegister={register} canImport={canImport} />
       ) : (
         <>
           <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
@@ -292,7 +311,7 @@ function SortHeader({
   );
 }
 
-function FirstRun({ onRegister }: { onRegister: () => void }) {
+function FirstRun({ onRegister, canImport }: { onRegister: () => void; canImport: boolean }) {
   return (
     <div className="rounded-lg border bg-card px-6 py-14 text-center">
       <p className="font-medium">No patients yet</p>
@@ -300,10 +319,20 @@ function FirstRun({ onRegister }: { onRegister: () => void }) {
         Register the first patient and they get an MRN straight away. You can find anyone later by name, MRN or phone
         number, here or with ⌘K.
       </p>
-      <Button className="mt-5" onClick={onRegister}>
-        <Plus />
-        Register the first patient
-      </Button>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        <Button onClick={onRegister}>
+          <Plus />
+          Register the first patient
+        </Button>
+        {canImport ? (
+          <Button asChild variant="outline">
+            <Link href="/patients/import">
+              <Upload />
+              Import from a spreadsheet
+            </Link>
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getAdmin, requireStaff } from "@/lib/auth";
 import { friendlyError, type ActionResult } from "@/lib/db-error";
+import { can } from "@/lib/permissions";
 import { normalisePhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
 
@@ -56,9 +57,9 @@ export type ImportRow = {
 
 /** Imports a batch of patients from the old spreadsheets. Skips anyone already registered with the same name and phone. */
 export async function importPatients(rows: ImportRow[]): Promise<ActionResult<{ imported: number; skipped: number }>> {
-  const admin = await getAdmin();
-  if (!admin) return { ok: false, error: "Only administrators can import patients." };
-  await requireStaff();
+  const admin = await requireStaff();
+  if (!can(admin.role, "importPatients"))
+    return { ok: false, error: "Only administrators and front desk staff can import patients." };
   if (rows.length > 500) return { ok: false, error: "Send at most 500 rows at a time." };
   const clean = rows
     .filter((r) => r.firstName?.trim() && r.lastName?.trim() && (r.sex === "F" || r.sex === "M"))

@@ -16,7 +16,7 @@ Do these in order. Each takes a few minutes.
 5. **Drugs and opening stock.** Pharmacy → Add drug for anything missing, then Receive stock for every batch on the shelves (batch number, expiry date, quantity). Stock you don't receive can't be dispensed.
 6. **Lab tests.** Laboratory → Tests and prices. Check prices and normal ranges against your lab's own ranges.
 7. **Ward rates.** Ward daily rates are set per ward (currently ₦4,000 to ₦15,000). Tell your developer if they need changing, or if wards and beds don't match the building.
-8. **Import patients.** Settings → Import patients. Choose the Excel (.xlsx) or CSV file, check the columns it matched, look at the preview, then Import. Anyone already registered with the same name and phone is skipped, so importing twice is safe.
+8. **Import patients.** Patients → Import CSV. Download the template, fill one patient per row in Excel or Google Sheets (only first name, surname and sex are required), then upload it as .csv or .xlsx. Old spreadsheets work too: check the columns it matched, look at the preview, then Import. Front desk staff can do this as well as administrators. Anyone already registered with the same name and phone is skipped, so importing twice is safe.
 9. **Trial run.** Do one full patient journey (section 3) with staff watching, and print a receipt on the real printer.
 
 ## 2. Who can do what

@@ -2,13 +2,15 @@ import { Suspense } from "react";
 import { PageContainer } from "@/components/page-header";
 import { PatientsView } from "@/components/patients/patients-view";
 import { Skeleton } from "@/components/ui/skeleton";
+import { requireStaff } from "@/lib/auth";
 import { listHmos, listPatients } from "@/lib/patients";
+import { can } from "@/lib/permissions";
 
 export const metadata = { title: "Patients" };
 
 async function Patients() {
-  const [patients, hmos] = await Promise.all([listPatients(), listHmos()]);
-  return <PatientsView patients={patients} hmos={hmos} />;
+  const [staff, patients, hmos] = await Promise.all([requireStaff(), listPatients(), listHmos()]);
+  return <PatientsView patients={patients} hmos={hmos} canImport={can(staff.role, "importPatients")} />;
 }
 
 export default function PatientsPage() {
