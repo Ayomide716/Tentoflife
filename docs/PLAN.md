@@ -1,6 +1,6 @@
-# Tentoflife — Product & Build Plan
+# Tent of Life — Clinic System Plan
 
-A clinic management and medical records platform for private clinics and hospitals in Nigeria and the rest of Africa. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
+A custom clinic management and medical records system built for **Tent of Life**, a single clinic in Nigeria. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
 
 > Status: planning. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
 
@@ -31,15 +31,15 @@ A clinic management and medical records platform for private clinics and hospita
 - **App:** Next.js (App Router, React Server Components), TypeScript (strict)
 - **UI:** Tailwind CSS v4, shadcn/ui (Radix) as owned components, Motion for animation, Lucide icons
 - **Data:** PostgreSQL (Neon) + Drizzle ORM; Zod validation shared between client and server
-- **Auth:** Better Auth with organisations (multi-clinic, multi-branch) and roles
+- **Auth:** Better Auth with staff accounts and roles
 - **Files:** S3-compatible storage (Cloudflare R2) for documents and lab reports
 - **Jobs:** Inngest or Trigger.dev for messaging, PDF generation and claims batches
 - **Hosting:** Vercel; error tracking with Sentry; product analytics with PostHog
 - **Quality:** Vitest for unit tests, Playwright for end-to-end tests, GitHub Actions CI
 
-**Multi-tenancy:** every row carries `organization_id` (+ `branch_id` where relevant), enforced in a single data-access layer and backed by Postgres row-level security.
+**Single clinic:** built for one clinic, so there is no multi-tenant layer. Records carry an optional `branch_id` in case Tent of Life opens a second location.
 
-**Roles:** Owner/Admin, Doctor, Nurse, Front desk, Cashier, Pharmacist, Lab scientist, Accountant. Permissions are configurable per clinic.
+**Roles:** Owner/Admin, Doctor, Nurse, Front desk, Cashier, Pharmacist, Lab scientist, Accountant. Permissions are configurable by the clinic admin.
 
 ## 4. Design direction
 
@@ -52,7 +52,7 @@ The product is a tool people use for eight hours straight, so premium means **pr
 - **Motion with purpose (Emil Kowalski's rules):** under 200 ms for UI responses, no animation on high-frequency actions, and spring-based panels and sheets. Respect `prefers-reduced-motion`.
 - **Data-dense but legible:** tables with sticky headers, virtualised rows, inline filters and saved views; side sheets instead of page hops.
 - **Printing matters:** receipts, invoices, lab reports and discharge summaries are designed as carefully as the screens (A4 + 80 mm thermal).
-- **Marketing site:** built separately with Taste Skill, which aims for a bold, figma.com-level finish.
+- **Public website (optional):** built separately with Taste Skill if Tent of Life wants one.
 
 ## 5. Performance & quality budgets
 
@@ -68,7 +68,7 @@ The product is a tool people use for eight hours straight, so premium means **pr
 ## 6. Build phases
 
 **Phase 0 — Foundation (≈2 wks)**
-Repo scaffold, CI, `DESIGN.md` + tokens + core components, auth and organisations/branches, roles and permissions, audit log, app shell (sidebar, top bar, ⌘K, global patient search), and seed/demo data.
+Repo scaffold, CI, `DESIGN.md` + tokens + core components, staff auth, roles and permissions, audit log, app shell (sidebar, top bar, ⌘K, global patient search), and seed/demo data.
 
 **Phase 1 — Patients & records (≈2 wks)**
 Registration with duplicate detection, patient profile and timeline, documents, HMO details, consent.
@@ -85,8 +85,8 @@ Test catalogue and panels, orders, sample barcodes, result entry with flagging o
 **Phase 5 — IPD (≈3 wks)**
 Wards and beds board, admissions, nursing notes and vitals charts, medication administration, running bill, discharge.
 
-**Phase 6 — Marketing site & launch (≈2 wks)**
-Landing site, pricing, onboarding flow for a new clinic, docs.
+**Phase 6 — Go-live (≈2 wks)**
+Import existing patient records, staff training, a printed quick-reference guide, and optionally a public website for Tent of Life.
 
 **Later:** Consultation/EMR (notes, ICD-10, e-prescribing, lab ordering), Appointments and doctor schedules, reports and analytics dashboard, patient portal, an offline-first front desk.
 
@@ -95,15 +95,15 @@ Landing site, pricing, onboarding flow for a new clinic, docs.
 | Skill | Source | Used for |
 |---|---|---|
 | `impeccable` | pbakaus/impeccable | design system, critique, audit, polish |
-| `design-taste-frontend` | Leonxlnx/taste-skill | marketing site |
+| `design-taste-frontend` | Leonxlnx/taste-skill | the clinic's public website (optional) |
 | `emil-design-eng`, `animate`, `review-animations`, `improve-animations`, `animation-performance`, `choreograph`, `find-animation-opportunities`, `apple-design`, `gestures`, `animation-vocabulary`, `pick-ui-library`, `learn-taste`, `break-ui` | emilkowalski/skills | motion and interaction craft |
 | `ui-ux-pro-max`, `design-system`, `ui-styling` | nextlevelbuilder/ui-ux-pro-max-skill | palettes, type pairings, shadcn/Tailwind styling |
 | `react-best-practices`, `composition-patterns`, `react-view-transitions`, `web-design-guidelines`, `vercel-optimize`, `writing-guidelines` | vercel-labs/agent-skills | React/Next.js performance, UI guidelines, copy |
 | `webapp-testing` | anthropics/skills | Playwright checks of the running app |
 
-## 8. Open questions
+## 8. Decisions & open questions
 
-1. Product name and brand: is "Tentoflife" the product name? Do you have a logo or colours?
-2. Pricing model: per clinic per month, per branch, or per seat?
-3. A pilot clinic to design against, with real workflows and sample receipts or lab reports?
-4. Hosting region: is Vercel/Neon in EU-West acceptable under NDPA, or do you need in-country hosting?
+- **Decided:** built for one clinic, Tent of Life. No SaaS pricing or multi-clinic support.
+- **Decided:** no sample documents are available yet, so receipts, invoices and lab reports will be designed from scratch.
+- **Open — hosting:** cloud or a server inside the clinic, and which cloud region. See the hosting note in chat; recommendation: cloud.
+- **Open — branding:** does Tent of Life have a logo or brand colours?
