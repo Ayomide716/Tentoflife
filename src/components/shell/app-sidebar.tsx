@@ -1,6 +1,6 @@
 "use client";
 
-import type * as React from "react";
+import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -20,7 +20,20 @@ import { BrandMark } from "./brand-mark";
 import { NAV_MAIN, NAV_SECONDARY, isActive } from "./nav";
 
 export function AppSidebar({ user }: { user: React.ReactNode }) {
-  const pathname = usePathname();
+  // usePathname is request data on dynamic routes; render the sidebar without
+  // an active item until it streams in.
+  return (
+    <React.Suspense fallback={<SidebarView user={user} pathname="" />}>
+      <ActiveSidebar user={user} />
+    </React.Suspense>
+  );
+}
+
+function ActiveSidebar({ user }: { user: React.ReactNode }) {
+  return <SidebarView user={user} pathname={usePathname()} />;
+}
+
+function SidebarView({ user, pathname }: { user: React.ReactNode; pathname: string }) {
   const { setOpenMobile } = useSidebar();
 
   return (
