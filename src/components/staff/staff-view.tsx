@@ -29,12 +29,21 @@ import {
 import { changeStaffRole, resetStaffPassword, setStaffActive, type Credentials } from "@/lib/actions/staff";
 import { formatRelativeDay } from "@/lib/format";
 import { ROLE_LABEL, ROLES } from "@/lib/roles";
-import type { StaffMember } from "@/lib/staff";
+import type { AccessRequest, StaffMember } from "@/lib/staff";
 import { cn } from "@/lib/utils";
+import { AccessRequests } from "./access-requests";
 import { AddStaffSheet } from "./add-staff-sheet";
 import { CredentialsDialog } from "./credentials-dialog";
 
-export function StaffView({ staff, currentUserId }: { staff: StaffMember[]; currentUserId: string }) {
+export function StaffView({
+  staff,
+  currentUserId,
+  requests,
+}: {
+  staff: StaffMember[];
+  currentUserId: string;
+  requests: AccessRequest[];
+}) {
   const [adding, setAdding] = React.useState(false);
   const [credentials, setCredentials] = React.useState<{ creds: Credentials; reason: "new" | "reset" } | null>(null);
   const [confirm, setConfirm] = React.useState<{ kind: "deactivate" | "reset"; member: StaffMember } | null>(null);
@@ -86,6 +95,8 @@ export function StaffView({ staff, currentUserId }: { staff: StaffMember[]; curr
           </Button>
         }
       />
+
+      <AccessRequests requests={requests} />
 
       <div className="overflow-clip rounded-lg border bg-card">
         <table className="w-full table-fixed text-left">

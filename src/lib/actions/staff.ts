@@ -80,3 +80,35 @@ export async function setStaffActive(userId: string, active: boolean): Promise<S
   revalidatePath("/settings/staff");
   return { ok: true, data: null };
 }
+
+export async function approveAccess(userId: string, role: string): Promise<StaffResult> {
+  if (!(await getAdmin())) return NOT_ADMIN;
+  if (!ROLE_VALUES.includes(role)) return { ok: false, error: "Choose a role." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("approve_access_request", {
+    p_user_id: userId,
+    p_role: role as (typeof ROLES)[number]["value"],
+  });
+  if (error)
+    return {
+      ok: false,
+      error: error.code === "P0001" || error.code === "42501" ? error.message : "Couldn't approve. Try again.",
+    };
+  revalidatePath("/settings/staff");
+  revalidatePath("/");
+  return { ok: true, data: null };
+}
+
+export async function declineAccess(userId: string): Promise<StaffResult> {
+  if (!(await getAdmin())) return NOT_ADMIN;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("decline_access_request", { p_user_id: userId });
+  if (error)
+    return {
+      ok: false,
+      error: error.code === "P0001" || error.code === "42501" ? error.message : "Couldn't decline. Try again.",
+    };
+  revalidatePath("/settings/staff");
+  revalidatePath("/");
+  return { ok: true, data: null };
+}

@@ -31,3 +31,30 @@ export async function listStaff(): Promise<StaffMember[] | null> {
     awaitingFirstSignIn: s.must_change_password,
   }));
 }
+
+export type AccessRequest = {
+  userId: string;
+  fullName: string;
+  email: string;
+  requestedRole: StaffRole | null;
+  createdAt: string;
+};
+
+/** People who created an account themselves and are waiting for an administrator. */
+export async function listAccessRequests(): Promise<AccessRequest[]> {
+  if (!(await getAdmin())) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("access_requests")
+    .select("user_id, full_name, email, requested_role, created_at")
+    .eq("status", "pending")
+    .order("created_at");
+  if (error) throw new Error(`Couldn't load account requests: ${error.message}`);
+  return data.map((r) => ({
+    userId: r.user_id,
+    fullName: r.full_name,
+    email: r.email,
+    requestedRole: r.requested_role,
+    createdAt: r.created_at,
+  }));
+}

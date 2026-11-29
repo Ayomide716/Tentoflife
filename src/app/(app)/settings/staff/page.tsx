@@ -3,12 +3,12 @@ import { PageHeader } from "@/components/page-header";
 import { StaffView } from "@/components/staff/staff-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStaff } from "@/lib/auth";
-import { listStaff } from "@/lib/staff";
+import { listAccessRequests, listStaff } from "@/lib/staff";
 
 export const metadata = { title: "Staff" };
 
 async function Staff() {
-  const [me, staff] = await Promise.all([requireStaff(), listStaff()]);
+  const [me, staff, requests] = await Promise.all([requireStaff(), listStaff(), listAccessRequests()]);
   if (!staff) {
     return (
       <>
@@ -22,7 +22,7 @@ async function Staff() {
       </>
     );
   }
-  return <StaffView staff={staff} currentUserId={me.id} />;
+  return <StaffView staff={staff} currentUserId={me.id} requests={requests} />;
 }
 
 export default function StaffPage() {

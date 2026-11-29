@@ -8,6 +8,47 @@ export type Database = {
   };
   public: {
     Tables: {
+      access_requests: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          email: string;
+          full_name: string;
+          requested_role: Database["public"]["Enums"]["staff_role"] | null;
+          status: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          email: string;
+          full_name: string;
+          requested_role?: Database["public"]["Enums"]["staff_role"] | null;
+          status?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          email?: string;
+          full_name?: string;
+          requested_role?: Database["public"]["Enums"]["staff_role"] | null;
+          status?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "access_requests_decided_by_fkey";
+            columns: ["decided_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       admissions: {
         Row: {
           admitted_at: string;
@@ -1674,6 +1715,13 @@ export type Database = {
           number: string;
         }[];
       };
+      approve_access_request: {
+        Args: {
+          p_role: Database["public"]["Enums"]["staff_role"];
+          p_user_id: string;
+        };
+        Returns: undefined;
+      };
       cancel_lab_order: {
         Args: { p_order_id: string; p_reason: string };
         Returns: undefined;
@@ -1725,6 +1773,10 @@ export type Database = {
           number: string;
           po_id: string;
         }[];
+      };
+      decline_access_request: {
+        Args: { p_user_id: string };
+        Returns: undefined;
       };
       discharge_patient: {
         Args: { p_admission_id: string; p_outcome: string; p_summary: string };

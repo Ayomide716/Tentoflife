@@ -70,3 +70,42 @@ export async function setPassword(_prev: SetPasswordState, formData: FormData): 
   await supabase.auth.refreshSession();
   redirect("/");
 }
+
+export type SignUpState = { error?: string; values?: { fullName: string; email: string; role: string } };
+
+const SignUp = z
+  .object({
+    fullName: z.string().trim().min(2, "Enter your full name.").max(120),
+    email: z.email("Enter a valid email address."),
+    role: z.string(),
+    password: z.string().min(10, "Use at least 10 characters for your password."),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: "The two passwords don't match.", path: ["confirm"] });
+
+/** Creates a login with no access; an administrator approves it and chooses the role. */
+export async function signUp(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
+  const raw = Object.fromEntries(formData) as Record<string, string>;
+  const values = { fullName: raw.fullName ?? "", email: raw.email ?? "", role: raw.role ?? "" };
+  const parsed = SignUp.safeParse(raw);
+  if (!parsed.success) return { error: parsed.error.issues[0].message, values };
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: v.email.toLowerCase(),
+    password: v.password,
+    options: { data: { full_name: v.fullName, requested_role: v.role, self_signup: "true" } },
+  });
+  if (error) {
+    if (error.code === "user_already_exists" || /already registered/i.test(error.message))
+      return { error: "An account with that email already exists. Sign in instead.", values };
+    if (error.code === "weak_password")
+      return { error: "That password is too easy to guess. Try a longer one.", values };
+    if (error.code === "over_request_rate_limit" || error.status === 429)
+      return { error: "Too many attempts. Wait a few minutes and try again.", values };
+    return { error: "Couldn't create the account. Check your connection and try again.", values };
+  }
+  // With email confirmation off, Supabase returns a session; an existing email returns a user with no identities.
+  if (!data.session) return { error: "An account with that email already exists. Sign in instead.", values };
+  redirect("/no-access");
+}

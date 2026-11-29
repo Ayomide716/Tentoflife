@@ -23,7 +23,7 @@ export async function getToday() {
   const monthStart = `${today.slice(0, 7)}-01T00:00:00+01:00`;
   const supabase = await createClient();
 
-  const [registered, labs, critical, owingToday, outstanding, payments, board, stock, expiring, unclaimed] =
+  const [registered, labs, critical, owingToday, outstanding, payments, board, stock, expiring, unclaimed, requests] =
     await Promise.all([
       supabase.from("patients").select("id", { count: "exact", head: true }).gte("created_at", start),
       supabase.from("lab_orders").select("status").in("status", ["ordered", "collected", "resulted"]),
@@ -55,10 +55,26 @@ export async function getToday() {
         .eq("claim_status", "unclaimed")
         .is("voided_at", null)
         .lt("created_at", monthStart),
+      // Only administrators can read these; everyone else gets an empty list.
+      supabase.from("access_requests").select("full_name").eq("status", "pending"),
     ]);
 
   const labCount = (s: string) => (labs.data ?? []).filter((o) => o.status === s).length;
   const attention: Attention[] = [];
+  const waiting = requests.data ?? [];
+  if (waiting.length) {
+    attention.push({
+      id: "access-requests",
+      tone: "warning",
+      title: `${waiting.length} new account${waiting.length === 1 ? "" : "s"} waiting for approval`,
+      detail: waiting
+        .map((r) => r.full_name)
+        .slice(0, 4)
+        .join(" · "),
+      module: "Staff",
+      href: "/settings/staff",
+    });
+  }
 
   for (const o of (critical.data ?? []) as unknown as {
     id: string;

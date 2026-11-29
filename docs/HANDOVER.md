@@ -10,7 +10,7 @@ Works in any modern browser on a computer, tablet or phone. Staff sign in with t
 Do these in order. Each takes a few minutes.
 
 1. **Hospital details.** Settings → Hospital details. Enter the address, phone, email and receipt footer. They print on every receipt, lab report and discharge summary.
-2. **Staff.** Settings → Staff → Add staff member. Choose each person's role. You'll get a one-time temporary password: give it to them in person or by private message. They choose their own password at first sign-in.
+2. **Staff.** Two ways: (a) staff open the web address, tap **Create an account** and fill in their name, email, job and password; they then wait until an administrator approves them under Settings → Staff → _Waiting for approval_ (and on Today), choosing their role. Or (b) Settings → Staff → Add staff member, which gives you a one-time temporary password to hand over. Only approve people you know work at Tent of Life.
 3. **Price list.** Billing → Price list. Check the services and prices, add missing ones, and untick anything not offered.
 4. **HMO prices (optional).** If an HMO pays different prices, ask your developer to load that HMO's tariff. Without one, HMO bills use the normal price list.
 5. **Drugs and opening stock.** Pharmacy → Add drug for anything missing, then Receive stock for every batch on the shelves (batch number, expiry date, quantity). Stock you don't receive can't be dispensed.
