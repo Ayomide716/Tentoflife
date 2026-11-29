@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { saveForLater } from "@/components/offline/offline-provider";
 import { addWardNote, dischargePatient, transferPatient } from "@/lib/actions/wards";
 import { daysSince, formatDate, formatDateTime, formatNaira } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -317,7 +318,19 @@ function NoteForm({ admissionId }: { admissionId: string }) {
         setError(null);
         start(async () => {
           const r = await addWardNote({ admissionId, kind, ...v }).catch(() => null);
-          if (!r) return setError("Couldn't reach the server. Try again.");
+          if (!r) {
+            // No connection: keep it on this device and add it to the chart when the internet is back.
+            await saveForLater({
+              kind: "ward-note",
+              label: `${kind === "vitals" ? "Vitals" : kind === "medication" ? "Medication" : "Note"} (saved offline)`,
+              payload: { admissionId, kind, ...v, note: v.note ? `${v.note}\n(Recorded offline)` : "Recorded offline" },
+            });
+            toast.success(
+              "No internet, so this is saved on the device. It goes on the chart when the connection is back.",
+            );
+            setV(empty);
+            return;
+          }
           if (!r.ok) return setError(r.error);
           toast.success("Saved to the chart");
           setV(empty);

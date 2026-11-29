@@ -14,6 +14,7 @@ import {
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { signOut } from "@/lib/actions/auth";
+import { clearOffline } from "@/lib/offline/db";
 
 export function UserMenuClient({ name, role, email }: { name: string; role: string; email: string | null }) {
   const { resolvedTheme, setTheme } = useTheme();
@@ -55,7 +56,7 @@ export function UserMenuClient({ name, role, email }: { name: string; role: stri
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={() => void signOut()}>
+            <DropdownMenuItem onSelect={() => void clearOffline().then(() => signOut())}>
               <LogOut />
               Sign out
             </DropdownMenuItem>

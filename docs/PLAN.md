@@ -2,7 +2,7 @@
 
 A custom clinic management and medical records system built for **Tent of Life**, a single clinic in Nigeria. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
 
-> Status: **All v1 phases (0–6) are built and deployed** at https://tent-of-life.vercel.app. What's left before go-live is the clinic's own setup (hospital details, prices, opening stock, staff, patient import) and a supervised trial day; see `docs/HANDOVER.md`. Not built yet: Paystack online payments (payments by Paystack are recorded manually with their reference), purchase orders, email/SMS/WhatsApp sending, and an offline mode. Appointments and the doctor's consultation module come later (see **Later**).
+> Status: **v1 plus consultations, purchase orders, reports and offline mode are built and deployed** at https://tent-of-life.vercel.app. Not built: appointments/scheduling, Paystack online payments, WhatsApp/SMS sending. See `docs/HANDOVER.md`.
 
 ---
 

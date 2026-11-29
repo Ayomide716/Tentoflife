@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { OfflineStatus } from "@/components/offline/offline-status";
 import { BrandMark } from "./brand-mark";
 import { useCommandMenu } from "./command-menu";
 
@@ -36,6 +37,7 @@ export function TopBar() {
       </button>
 
       <div className="ml-auto flex items-center gap-2">
+        <OfflineStatus />
         <React.Suspense fallback={null}>
           <RegisterButton />
         </React.Suspense>

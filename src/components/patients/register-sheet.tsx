@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { FormField } from "@/components/form-field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { saveForLater } from "@/components/offline/offline-provider";
 import { registerPatient } from "@/lib/actions/patients";
 
 const DRAFT_KEY = "tol:register-draft";
@@ -115,7 +116,19 @@ function RegisterForm({
       };
       const result = await registerPatient(payload).catch(() => null);
       if (!result) {
-        setFormError("Couldn't reach the server. Your draft is saved; try again when you're back online.");
+        // No connection: keep it on this device and register it automatically when the internet is back.
+        await saveForLater({
+          kind: "register",
+          label: `Register ${draft.firstName.trim()} ${draft.lastName.trim()}`,
+          payload,
+        });
+        try {
+          window.localStorage.removeItem(DRAFT_KEY);
+        } catch {}
+        toast.success(
+          "No internet, so this is saved on the device. They'll get an MRN as soon as the connection is back.",
+        );
+        onCancel();
         return;
       }
       if (!result.ok) {
