@@ -105,7 +105,7 @@ export function CommandMenuProvider({ children }: { children: React.ReactNode })
             {patients.length > 0 && (
               <CommandGroup heading="Patients">
                 {patients.map((p) => (
-                  <CommandItem key={p.mrn} value={p.mrn} onSelect={() => go(`/patients?open=${p.mrn}`)}>
+                  <CommandItem key={p.mrn} value={p.mrn} onSelect={() => go(`/patients/${p.mrn}`)}>
                     <UserRound />
                     <span className="truncate">{p.name}</span>
                     <span className="ml-auto flex shrink-0 items-center gap-3 text-xs text-muted-foreground">

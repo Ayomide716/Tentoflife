@@ -106,3 +106,46 @@ export async function searchPatientsQuery(q: string, limit = 8): Promise<Patient
   const now = new Date();
   return data.map((p) => toRow(p, now));
 }
+
+export type PatientRecord = PatientRow & {
+  firstName: string;
+  lastName: string;
+  dob: string | null;
+  email: string | null;
+  address: string | null;
+  hmoId: number | null;
+  consentGivenAt: string | null;
+};
+
+export async function getPatientByMrn(mrn: string): Promise<PatientRecord | null> {
+  await requireStaff();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("patients")
+    .select(`${COLUMNS}, first_name, last_name, email, address, hmo_id, consent_given_at`)
+    .eq("mrn", mrn)
+    .maybeSingle()
+    .overrideTypes<
+      Raw & {
+        first_name: string;
+        last_name: string;
+        email: string | null;
+        address: string | null;
+        hmo_id: number | null;
+        consent_given_at: string | null;
+      },
+      { merge: false }
+    >();
+  if (error) throw new Error(`Couldn't load this patient: ${error.message}`);
+  if (!data) return null;
+  return {
+    ...toRow(data, new Date()),
+    firstName: data.first_name,
+    lastName: data.last_name,
+    dob: data.date_of_birth,
+    email: data.email,
+    address: data.address,
+    hmoId: data.hmo_id,
+    consentGivenAt: data.consent_given_at,
+  };
+}

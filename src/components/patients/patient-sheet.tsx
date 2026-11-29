@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Copy, MessageCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -121,8 +122,10 @@ function PatientSummary({ p }: { p: PatientRow }) {
         </dl>
       </div>
 
-      <div className="border-t p-5 text-[0.8125rem] text-muted-foreground">
-        Visit history, bills and results will appear here as Billing, Laboratory and Wards are built.
+      <div className="border-t p-5">
+        <Button asChild className="w-full">
+          <Link href={`/patients/${p.mrn}`}>Open full record</Link>
+        </Button>
       </div>
     </>
   );

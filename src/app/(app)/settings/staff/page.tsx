@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PageContainer, PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/page-header";
 import { StaffView } from "@/components/staff/staff-view";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireStaff } from "@/lib/auth";
@@ -27,17 +27,15 @@ async function Staff() {
 
 export default function StaffPage() {
   return (
-    <PageContainer>
-      <Suspense
-        fallback={
-          <div aria-busy="true" aria-label="Loading staff">
-            <Skeleton className="h-8 w-32" />
-            <Skeleton className="mt-8 h-80 w-full" />
-          </div>
-        }
-      >
-        <Staff />
-      </Suspense>
-    </PageContainer>
+    <Suspense
+      fallback={
+        <div aria-busy="true" aria-label="Loading staff">
+          <Skeleton className="h-8 w-32" />
+          <Skeleton className="mt-8 h-80 w-full" />
+        </div>
+      }
+    >
+      <Staff />
+    </Suspense>
   );
 }

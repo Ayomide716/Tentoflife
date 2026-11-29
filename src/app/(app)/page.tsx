@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { PageContainer } from "@/components/page-header";
-import { TodayView, TodaySkeleton } from "@/components/today/today-view";
+import { TodaySkeleton, TodayView } from "@/components/today/today-view";
 import { requireStaff } from "@/lib/auth";
+import { getToday } from "@/lib/today";
 
 export const metadata = { title: "Today" };
 
 async function Today() {
-  const staff = await requireStaff();
-  return <TodayView now={new Date()} firstName={staff.firstName} />;
+  const [staff, data] = await Promise.all([requireStaff(), getToday()]);
+  return <TodayView now={new Date()} firstName={staff.firstName} data={data} />;
 }
 
 export default function TodayPage() {
