@@ -2,6 +2,7 @@ import {
   BedDouble,
   ChartColumn,
   FlaskConical,
+  Landmark,
   LayoutGrid,
   Pill,
   ReceiptText,
@@ -24,6 +25,7 @@ export const NAV_MAIN: NavItem[] = [
 ];
 
 export const NAV_SECONDARY: NavItem[] = [
+  { title: "Finances", href: "/finances", icon: Landmark },
   { title: "Reports", href: "/reports", icon: ChartColumn },
   { title: "Settings", href: "/settings", icon: Settings },
 ];

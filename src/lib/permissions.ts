@@ -18,6 +18,9 @@ const RULES = {
   closeConsult: ["doctor"],
   purchasing: ["pharmacist", "accountant"],
   reports: ["accountant"],
+  finances: ["accountant"],
+  recordExpenses: ["accountant", "cashier"],
+  approveExpenses: ["accountant"],
   importPatients: ["front_desk"],
   registerPatients: ["admin", "doctor", "nurse", "front_desk", "cashier", "pharmacist", "lab_scientist", "accountant"],
 } satisfies Record<string, StaffRole[]>;

@@ -305,3 +305,5 @@ create policy "finance staff read receipts" on storage.objects for select to aut
 
 revoke all on all tables in schema public from anon;
 revoke all on all sequences in schema public from anon;
+
+create index finance_settings_hmo_account_idx on public.finance_settings (hmo_account_id);

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Download, Printer } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -59,17 +59,6 @@ export function ReportView({
   to: string;
   today: string;
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const go = (f: string, t: string) => router.replace(`${pathname}?from=${f}&to=${t}`, { scroll: false });
-  const presets = [
-    { label: "Today", from: today, to: today },
-    { label: "Last 7 days", from: shift(today, -6), to: today },
-    { label: "This month", from: monthStart(today), to: today },
-    { label: "Last month", ...prevMonth(today) },
-    { label: "This year", from: `${today.slice(0, 4)}-01-01`, to: today },
-  ];
-
   return (
     <>
       <PageHeader
@@ -90,44 +79,7 @@ export function ReportView({
           ) : null
         }
       />
-      <div className="mb-6 flex flex-wrap items-end gap-2 print:hidden">
-        {presets.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            aria-pressed={p.from === from && p.to === to}
-            onClick={() => go(p.from, p.to)}
-            className={cn(
-              "h-9 rounded-md border px-3 text-[0.8125rem] font-medium transition-colors",
-              p.from === from && p.to === to
-                ? "border-primary/30 bg-accent text-accent-foreground"
-                : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
-            )}
-          >
-            {p.label}
-          </button>
-        ))}
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <Input
-            type="date"
-            aria-label="From"
-            value={from}
-            max={to}
-            onChange={(e) => e.target.value && go(e.target.value, to)}
-            className="w-40"
-          />
-          <span className="text-muted-foreground">to</span>
-          <Input
-            type="date"
-            aria-label="To"
-            value={to}
-            min={from}
-            max={today}
-            onChange={(e) => e.target.value && go(from, e.target.value)}
-            className="w-40"
-          />
-        </div>
-      </div>
+      <PeriodPicker from={from} to={to} today={today} />
 
       {error || !report ? (
         <p className="rounded-lg border bg-card px-6 py-10 text-center text-muted-foreground">
@@ -137,6 +89,66 @@ export function ReportView({
         <ReportBody r={report} />
       )}
     </>
+  );
+}
+
+/** Period presets and a from/to range, kept in the URL as ?from=&to=. */
+export function PeriodPicker({ from, to, today }: { from: string; to: string; today: string }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const go = (f: string, t: string) => {
+    const next = new URLSearchParams(params.toString());
+    next.set("from", f);
+    next.set("to", t);
+    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+  };
+  const presets = [
+    { label: "Today", from: today, to: today },
+    { label: "Last 7 days", from: shift(today, -6), to: today },
+    { label: "This month", from: monthStart(today), to: today },
+    { label: "Last month", ...prevMonth(today) },
+    { label: "This year", from: `${today.slice(0, 4)}-01-01`, to: today },
+  ];
+  return (
+    <div className="mb-6 flex flex-wrap items-end gap-2 print:hidden">
+      {presets.map((p) => (
+        <button
+          key={p.label}
+          type="button"
+          aria-pressed={p.from === from && p.to === to}
+          onClick={() => go(p.from, p.to)}
+          className={cn(
+            "h-9 rounded-md border px-3 text-[0.8125rem] font-medium transition-colors",
+            p.from === from && p.to === to
+              ? "border-primary/30 bg-accent text-accent-foreground"
+              : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground",
+          )}
+        >
+          {p.label}
+        </button>
+      ))}
+      <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
+        <Input
+          type="date"
+          aria-label="From"
+          value={from}
+          max={to}
+          onChange={(e) => e.target.value && go(e.target.value, to)}
+          className="min-w-0 flex-1 sm:w-40 sm:flex-none"
+        />
+        <span className="text-muted-foreground">to</span>
+        <Input
+          type="date"
+          aria-label="To"
+          value={to}
+          min={from}
+          max={today}
+          onChange={(e) => e.target.value && go(from, e.target.value)}
+          className="min-w-0 flex-1 sm:w-40 sm:flex-none"
+        />
+      </div>
+    </div>
   );
 }
 
@@ -315,7 +327,7 @@ function ReportBody({ r }: { r: Report }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="break-inside-avoid-page">
       <h2 className="mb-3 text-base font-semibold tracking-[-0.01em]">{title}</h2>
@@ -324,7 +336,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Stats({ items }: { items: { label: string; value: string; note: string }[] }) {
+export function Stats({ items }: { items: { label: string; value: string; note: string }[] }) {
   return (
     <dl
       className={cn(
@@ -346,7 +358,15 @@ function Stats({ items }: { items: { label: string; value: string; note: string 
   );
 }
 
-function Panel({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+export function Panel({
+  title,
+  children,
+  className,
+}: {
+  title: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("rounded-lg border bg-card p-4", className)}>
       <h3 className="mb-3 text-sm font-semibold">{title}</h3>
@@ -356,7 +376,7 @@ function Panel({ title, children, className }: { title: string; children: React.
 }
 
 /** Ranked horizontal bars: one hue, value text in the text colour. */
-function BarList({ rows, empty }: { rows: { name: string; value: number; label: string }[]; empty: string }) {
+export function BarList({ rows, empty }: { rows: { name: string; value: number; label: string }[]; empty: string }) {
   const sorted = [...rows].sort((a, b) => b.value - a.value);
   const max = Math.max(1, ...sorted.map((r) => r.value));
   if (!sorted.length) return <p className="py-4 text-center text-[0.8125rem] text-muted-foreground">{empty}</p>;

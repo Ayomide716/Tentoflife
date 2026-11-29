@@ -24,7 +24,7 @@ export function PageHeader({
         <h1 className="text-xl font-semibold tracking-[-0.015em] text-balance sm:text-2xl">{title}</h1>
         {description ? <p className="mt-1 text-muted-foreground">{description}</p> : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

@@ -17,7 +17,8 @@ Do these in order. Each takes a few minutes.
 6. **Lab tests.** Laboratory → Tests and prices. Check prices and normal ranges against your lab's own ranges.
 7. **Ward rates.** Ward daily rates are set per ward (currently ₦4,000 to ₦15,000). Tell your developer if they need changing, or if wards and beds don't match the building.
 8. **Import patients.** Patients → Import CSV. Download the template, fill one patient per row in Excel or Google Sheets (only first name, surname and sex are required), then upload it as .csv or .xlsx. Old spreadsheets work too: check the columns it matched, look at the preview, then Import. Front desk staff can do this as well as administrators. Anyone already registered with the same name and phone is skipped, so importing twice is safe.
-9. **Trial run.** Do one full patient journey (section 3) with staff watching, and print a receipt on the real printer.
+9. **Opening balances.** Finances → Cash & bank. Count the cash, check the bank statement, then edit each account (pencil) and enter its opening balance and the date of the count. Add or rename accounts to match your real bank accounts.
+10. **Trial run.** Do one full patient journey (section 3) with staff watching, and print a receipt on the real printer.
 
 ## 2. Who can do what
 
@@ -32,6 +33,8 @@ Do these in order. Each takes a few minutes.
 | Pharmacist    | ✓                               |                          |          | ✓        |                              |                         |
 | Lab scientist | ✓                               |                          |          |          | ✓ (results and release)      |                         |
 
+**Finances:** accountants and administrators see Profit & loss and Cash & bank, approve expenses and manage accounts. Cashiers can record expenses. Nobody but an administrator can approve their own expense.
+
 Everyone can look up any patient. Only administrators see Staff and the Audit log and can change hospital details; administrators and front desk can import patients. The database enforces all of this, not just the screens.
 
 ## 3. A day at Tent of Life
@@ -45,6 +48,9 @@ Everyone can look up any patient. Only administrators see Staff and the Audit lo
 - **Consultations:** the doctor (or a nurse, for vital signs) opens **Start consultation** from Consultations or the patient's record; the fee goes to the cashier. Write the note, **Order tests** (results appear on the consultation when released) and **Prescribe** (it goes to Pharmacy → Prescriptions, where the pharmacist taps Dispense). Close it with a diagnosis; a doctor can reopen it within 24 hours. Print gives the note and prescription.
 - **Purchase orders:** Pharmacy → Purchase orders → New order ("Add everything that's low" fills it). Print or send it, **Mark as sent**, then **Receive** each line as it arrives (batch, expiry, quantity). Stock goes up automatically.
 - **Reports:** Reports (administrators and accountants) shows money, patients, diagnoses, lab, pharmacy and ward figures for any period, with CSV export and print.
+- **Expenses:** Finances → Expenses → **New expense**: what it was for, amount, category, the account it was paid from, and a photo of the receipt. An accountant (not the person who recorded it) opens it and taps **Approve** or **Reject** with a reason. Only approved expenses count in profit and loss and leave the account's balance.
+- **Cash & bank:** every payment lands in an account by method (cash → Cash at hand, transfer and HMO → Main bank account, POS → POS settlement, Paystack → Paystack). Refunds and approved expenses come out automatically. Record **Transfer** when cash is banked or petty cash is topped up, and **Other income** for money that isn't a patient bill (donations, grants, rent). Click an account for its book: brought forward, every movement and the running balance, with CSV export. Compare it with the bank statement each month.
+- **Profit & loss:** Finances shows income (money received), approved expenses and the net result for any period, month by month, by department and by expense category, with CSV export and print.
 - **No internet:** a yellow "Offline" badge appears. Tap it, or open any page, for the offline page: look up patients, register new ones, and record ward vital signs, medication and notes. These are kept on the device and saved automatically when the connection returns. Bills, payments, dispensing and lab results wait for the internet. Install the app ("Add to home screen" on phones, the install icon in the address bar on computers) so it opens even with no connection.
 - **End of day:** Billing → End of day shows takings by method and by cashier ("cash to hand in"). Print it.
 - **HMO claims:** at month end, Billing → HMO claims → choose the month and HMO → **Export** the CSV for the HMO, then mark the bills as claimed, and later as paid.
