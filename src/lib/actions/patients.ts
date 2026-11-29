@@ -102,5 +102,14 @@ export async function logPatientView(patientId: string) {
 
 export async function searchPatients(q: string) {
   const rows = await searchPatientsQuery(q, 8);
-  return rows.map((p) => ({ id: p.id, mrn: p.mrn, name: p.name, phone: p.phone, sex: p.sex, age: p.age }));
+  return rows.map((p) => ({
+    id: p.id,
+    mrn: p.mrn,
+    name: p.name,
+    phone: p.phone,
+    sex: p.sex,
+    age: p.age,
+    hmo: p.coverage.kind === "hmo" ? p.coverage.name : null,
+    allergies: p.allergies,
+  }));
 }

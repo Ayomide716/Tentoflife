@@ -1,23 +1,38 @@
-import { ModulePlaceholder } from "@/components/module-placeholder";
-import { PageContainer } from "@/components/page-header";
+import { Suspense } from "react";
+import { BillsView } from "@/components/billing/bills-view";
+import { TableSkeleton } from "@/components/table-skeleton";
+import { requireStaff } from "@/lib/auth";
+import { listInvoices, listServices } from "@/lib/billing";
+import { can } from "@/lib/permissions";
+import { pickedPatientFromMrn } from "@/lib/picked-patient";
 
 export const metadata = { title: "Billing" };
 
-export default function BillingPage() {
+async function Bills({ searchParams }: { searchParams: PageProps<"/billing">["searchParams"] }) {
+  const sp = await searchParams;
+  const show = typeof sp.show === "string" ? sp.show : "owing";
+  const [staff, invoices, services, patient] = await Promise.all([
+    requireStaff(),
+    listInvoices({ status: show }),
+    listServices(),
+    pickedPatientFromMrn(typeof sp.patient === "string" ? sp.patient : null),
+  ]);
   return (
-    <PageContainer>
-      <ModulePlaceholder
-        title="Billing"
-        phase="Phase 2"
-        summary="Invoices, receipts, deposits and HMO claims."
-        features={[
-          "Bill any service from one price list, with separate tariffs per HMO",
-          "Take cash, transfer, POS and Paystack payments, including part-payments and deposits",
-          "Print receipts on A4 or an 80 mm thermal printer, or send them on WhatsApp",
-          "Close each cashier's day with a reconciled end-of-day report",
-          "Batch monthly HMO claims with authorisation codes",
-        ]}
-      />
-    </PageContainer>
+    <BillsView
+      invoices={invoices}
+      services={services}
+      show={show}
+      canCreate={can(staff.role, "createBills")}
+      openNew={sp.new === "1"}
+      initialPatient={patient}
+    />
+  );
+}
+
+export default function BillingPage(props: PageProps<"/billing">) {
+  return (
+    <Suspense fallback={<TableSkeleton />}>
+      <Bills searchParams={props.searchParams} />
+    </Suspense>
   );
 }

@@ -8,6 +8,100 @@ export type Database = {
   };
   public: {
     Tables: {
+      admissions: {
+        Row: {
+          admitted_at: string;
+          admitted_by: string | null;
+          attending_doctor: string | null;
+          bed_id: number;
+          discharge_outcome: string | null;
+          discharge_summary: string | null;
+          discharged_at: string | null;
+          discharged_by: string | null;
+          id: string;
+          invoice_id: string | null;
+          number: string;
+          patient_id: string;
+          reason: string;
+          status: string;
+        };
+        Insert: {
+          admitted_at?: string;
+          admitted_by?: string | null;
+          attending_doctor?: string | null;
+          bed_id: number;
+          discharge_outcome?: string | null;
+          discharge_summary?: string | null;
+          discharged_at?: string | null;
+          discharged_by?: string | null;
+          id?: string;
+          invoice_id?: string | null;
+          number?: string;
+          patient_id: string;
+          reason: string;
+          status?: string;
+        };
+        Update: {
+          admitted_at?: string;
+          admitted_by?: string | null;
+          attending_doctor?: string | null;
+          bed_id?: number;
+          discharge_outcome?: string | null;
+          discharge_summary?: string | null;
+          discharged_at?: string | null;
+          discharged_by?: string | null;
+          id?: string;
+          invoice_id?: string | null;
+          number?: string;
+          patient_id?: string;
+          reason?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admissions_admitted_by_fkey";
+            columns: ["admitted_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admissions_bed_id_fkey";
+            columns: ["bed_id"];
+            isOneToOne: false;
+            referencedRelation: "beds";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admissions_discharged_by_fkey";
+            columns: ["discharged_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admissions_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admissions_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admissions_patient_id_fkey";
+            columns: ["patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -38,6 +132,325 @@ export type Database = {
         };
         Relationships: [];
       };
+      bed_stays: {
+        Row: {
+          admission_id: string;
+          bed_id: number;
+          ended_at: string | null;
+          id: string;
+          started_at: string;
+        };
+        Insert: {
+          admission_id: string;
+          bed_id: number;
+          ended_at?: string | null;
+          id?: string;
+          started_at?: string;
+        };
+        Update: {
+          admission_id?: string;
+          bed_id?: number;
+          ended_at?: string | null;
+          id?: string;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bed_stays_admission_id_fkey";
+            columns: ["admission_id"];
+            isOneToOne: false;
+            referencedRelation: "admissions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bed_stays_bed_id_fkey";
+            columns: ["bed_id"];
+            isOneToOne: false;
+            referencedRelation: "beds";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      beds: {
+        Row: {
+          active: boolean;
+          id: number;
+          label: string;
+          ward_id: number;
+        };
+        Insert: {
+          active?: boolean;
+          id?: never;
+          label: string;
+          ward_id: number;
+        };
+        Update: {
+          active?: boolean;
+          id?: never;
+          label?: string;
+          ward_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "beds_ward_id_fkey";
+            columns: ["ward_id"];
+            isOneToOne: false;
+            referencedRelation: "wards";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      dispensation_items: {
+        Row: {
+          batch_id: string;
+          dispensation_id: string;
+          drug_id: number;
+          id: string;
+          instructions: string | null;
+          quantity: number;
+          unit_price: number;
+        };
+        Insert: {
+          batch_id: string;
+          dispensation_id: string;
+          drug_id: number;
+          id?: string;
+          instructions?: string | null;
+          quantity: number;
+          unit_price: number;
+        };
+        Update: {
+          batch_id?: string;
+          dispensation_id?: string;
+          drug_id?: number;
+          id?: string;
+          instructions?: string | null;
+          quantity?: number;
+          unit_price?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "dispensation_items_batch_id_fkey";
+            columns: ["batch_id"];
+            isOneToOne: false;
+            referencedRelation: "drug_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensation_items_dispensation_id_fkey";
+            columns: ["dispensation_id"];
+            isOneToOne: false;
+            referencedRelation: "dispensations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensation_items_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drug_stock";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensation_items_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drugs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      dispensations: {
+        Row: {
+          customer_name: string | null;
+          dispensed_at: string;
+          dispensed_by: string | null;
+          id: string;
+          invoice_id: string;
+          number: string;
+          patient_id: string | null;
+          prescriber: string | null;
+        };
+        Insert: {
+          customer_name?: string | null;
+          dispensed_at?: string;
+          dispensed_by?: string | null;
+          id?: string;
+          invoice_id: string;
+          number?: string;
+          patient_id?: string | null;
+          prescriber?: string | null;
+        };
+        Update: {
+          customer_name?: string | null;
+          dispensed_at?: string;
+          dispensed_by?: string | null;
+          id?: string;
+          invoice_id?: string;
+          number?: string;
+          patient_id?: string | null;
+          prescriber?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "dispensations_dispensed_by_fkey";
+            columns: ["dispensed_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensations_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensations_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "dispensations_patient_id_fkey";
+            columns: ["patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      drug_batches: {
+        Row: {
+          batch_no: string;
+          cost_price: number | null;
+          drug_id: number;
+          expiry_date: string;
+          id: string;
+          quantity_on_hand: number;
+          quantity_received: number;
+          received_at: string;
+          received_by: string | null;
+          supplier: string | null;
+        };
+        Insert: {
+          batch_no: string;
+          cost_price?: number | null;
+          drug_id: number;
+          expiry_date: string;
+          id?: string;
+          quantity_on_hand: number;
+          quantity_received: number;
+          received_at?: string;
+          received_by?: string | null;
+          supplier?: string | null;
+        };
+        Update: {
+          batch_no?: string;
+          cost_price?: number | null;
+          drug_id?: number;
+          expiry_date?: string;
+          id?: string;
+          quantity_on_hand?: number;
+          quantity_received?: number;
+          received_at?: string;
+          received_by?: string | null;
+          supplier?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "drug_batches_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drug_stock";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "drug_batches_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drugs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "drug_batches_received_by_fkey";
+            columns: ["received_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      drugs: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          form: string;
+          id: number;
+          name: string;
+          reorder_level: number;
+          selling_price: number;
+          strength: string | null;
+          unit: string;
+        };
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          form?: string;
+          id?: never;
+          name: string;
+          reorder_level?: number;
+          selling_price: number;
+          strength?: string | null;
+          unit?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          form?: string;
+          id?: never;
+          name?: string;
+          reorder_level?: number;
+          selling_price?: number;
+          strength?: string | null;
+          unit?: string;
+        };
+        Relationships: [];
+      };
+      hmo_tariffs: {
+        Row: {
+          hmo_id: number;
+          price: number;
+          service_id: number;
+        };
+        Insert: {
+          hmo_id: number;
+          price: number;
+          service_id: number;
+        };
+        Update: {
+          hmo_id?: number;
+          price?: number;
+          service_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "hmo_tariffs_hmo_id_fkey";
+            columns: ["hmo_id"];
+            isOneToOne: false;
+            referencedRelation: "hmos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "hmo_tariffs_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       hmos: {
         Row: {
           active: boolean;
@@ -56,6 +469,380 @@ export type Database = {
           created_at?: string;
           id?: never;
           name?: string;
+        };
+        Relationships: [];
+      };
+      hospital_settings: {
+        Row: {
+          address: string | null;
+          email: string | null;
+          id: boolean;
+          name: string;
+          phone: string | null;
+          receipt_footer: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          address?: string | null;
+          email?: string | null;
+          id?: boolean;
+          name?: string;
+          phone?: string | null;
+          receipt_footer?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          address?: string | null;
+          email?: string | null;
+          id?: boolean;
+          name?: string;
+          phone?: string | null;
+          receipt_footer?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      invoice_items: {
+        Row: {
+          amount: number | null;
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          id: string;
+          invoice_id: string;
+          quantity: number;
+          service_id: number | null;
+          unit_price: number;
+        };
+        Insert: {
+          amount?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description: string;
+          id?: string;
+          invoice_id: string;
+          quantity: number;
+          service_id?: number | null;
+          unit_price: number;
+        };
+        Update: {
+          amount?: number | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          id?: string;
+          invoice_id?: string;
+          quantity?: number;
+          service_id?: number | null;
+          unit_price?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoice_items_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoice_items_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoice_items_service_id_fkey";
+            columns: ["service_id"];
+            isOneToOne: false;
+            referencedRelation: "services";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      invoices: {
+        Row: {
+          claim_status: Database["public"]["Enums"]["claim_status"] | null;
+          created_at: string;
+          created_by: string | null;
+          customer_name: string | null;
+          hmo_auth_code: string | null;
+          hmo_id: number | null;
+          id: string;
+          number: string;
+          patient_id: string | null;
+          payer: Database["public"]["Enums"]["payer_kind"];
+          source: string;
+          void_reason: string | null;
+          voided_at: string | null;
+        };
+        Insert: {
+          claim_status?: Database["public"]["Enums"]["claim_status"] | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_name?: string | null;
+          hmo_auth_code?: string | null;
+          hmo_id?: number | null;
+          id?: string;
+          number?: string;
+          patient_id?: string | null;
+          payer?: Database["public"]["Enums"]["payer_kind"];
+          source?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+        };
+        Update: {
+          claim_status?: Database["public"]["Enums"]["claim_status"] | null;
+          created_at?: string;
+          created_by?: string | null;
+          customer_name?: string | null;
+          hmo_auth_code?: string | null;
+          hmo_id?: number | null;
+          id?: string;
+          number?: string;
+          patient_id?: string | null;
+          payer?: Database["public"]["Enums"]["payer_kind"];
+          source?: string;
+          void_reason?: string | null;
+          voided_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoices_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_hmo_id_fkey";
+            columns: ["hmo_id"];
+            isOneToOne: false;
+            referencedRelation: "hmos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_patient_id_fkey";
+            columns: ["patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lab_orders: {
+        Row: {
+          cancel_reason: string | null;
+          clinical_notes: string | null;
+          collected_at: string | null;
+          collected_by: string | null;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invoice_id: string | null;
+          number: string;
+          patient_id: string;
+          released_at: string | null;
+          released_by: string | null;
+          requested_by: string | null;
+          resulted_at: string | null;
+          status: string;
+        };
+        Insert: {
+          cancel_reason?: string | null;
+          clinical_notes?: string | null;
+          collected_at?: string | null;
+          collected_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_id?: string | null;
+          number?: string;
+          patient_id: string;
+          released_at?: string | null;
+          released_by?: string | null;
+          requested_by?: string | null;
+          resulted_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          cancel_reason?: string | null;
+          clinical_notes?: string | null;
+          collected_at?: string | null;
+          collected_by?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invoice_id?: string | null;
+          number?: string;
+          patient_id?: string;
+          released_at?: string | null;
+          released_by?: string | null;
+          requested_by?: string | null;
+          resulted_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lab_orders_collected_by_fkey";
+            columns: ["collected_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_orders_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_orders_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_orders_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_orders_patient_id_fkey";
+            columns: ["patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_orders_released_by_fkey";
+            columns: ["released_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lab_results: {
+        Row: {
+          entered_at: string | null;
+          entered_by: string | null;
+          flag: string | null;
+          id: string;
+          order_id: string;
+          test_id: number;
+          value_numeric: number | null;
+          value_text: string | null;
+        };
+        Insert: {
+          entered_at?: string | null;
+          entered_by?: string | null;
+          flag?: string | null;
+          id?: string;
+          order_id: string;
+          test_id: number;
+          value_numeric?: number | null;
+          value_text?: string | null;
+        };
+        Update: {
+          entered_at?: string | null;
+          entered_by?: string | null;
+          flag?: string | null;
+          id?: string;
+          order_id?: string;
+          test_id?: number;
+          value_numeric?: number | null;
+          value_text?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lab_results_entered_by_fkey";
+            columns: ["entered_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_results_order_id_fkey";
+            columns: ["order_id"];
+            isOneToOne: false;
+            referencedRelation: "lab_orders";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lab_results_test_id_fkey";
+            columns: ["test_id"];
+            isOneToOne: false;
+            referencedRelation: "lab_tests";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lab_tests: {
+        Row: {
+          abnormal_choices: string[] | null;
+          active: boolean;
+          choices: string[] | null;
+          code: string;
+          created_at: string;
+          critical_high: number | null;
+          critical_low: number | null;
+          id: number;
+          name: string;
+          price: number;
+          ref_high: number | null;
+          ref_low: number | null;
+          ref_text: string | null;
+          result_type: string;
+          sample_type: string;
+          unit: string | null;
+        };
+        Insert: {
+          abnormal_choices?: string[] | null;
+          active?: boolean;
+          choices?: string[] | null;
+          code: string;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          id?: never;
+          name: string;
+          price: number;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          ref_text?: string | null;
+          result_type?: string;
+          sample_type?: string;
+          unit?: string | null;
+        };
+        Update: {
+          abnormal_choices?: string[] | null;
+          active?: boolean;
+          choices?: string[] | null;
+          code?: string;
+          created_at?: string;
+          critical_high?: number | null;
+          critical_low?: number | null;
+          id?: never;
+          name?: string;
+          price?: number;
+          ref_high?: number | null;
+          ref_low?: number | null;
+          ref_text?: string | null;
+          result_type?: string;
+          sample_type?: string;
+          unit?: string | null;
         };
         Relationships: [];
       };
@@ -146,6 +933,104 @@ export type Database = {
           },
         ];
       };
+      payments: {
+        Row: {
+          amount: number;
+          id: string;
+          invoice_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          receipt_no: string;
+          received_at: string;
+          received_by: string | null;
+          reference: string | null;
+          refund_reason: string | null;
+          refunded_at: string | null;
+          refunded_by: string | null;
+        };
+        Insert: {
+          amount: number;
+          id?: string;
+          invoice_id: string;
+          method: Database["public"]["Enums"]["payment_method"];
+          receipt_no?: string;
+          received_at?: string;
+          received_by?: string | null;
+          reference?: string | null;
+          refund_reason?: string | null;
+          refunded_at?: string | null;
+          refunded_by?: string | null;
+        };
+        Update: {
+          amount?: number;
+          id?: string;
+          invoice_id?: string;
+          method?: Database["public"]["Enums"]["payment_method"];
+          receipt_no?: string;
+          received_at?: string;
+          received_by?: string | null;
+          reference?: string | null;
+          refund_reason?: string | null;
+          refunded_at?: string | null;
+          refunded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_overview";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_invoice_id_fkey";
+            columns: ["invoice_id"];
+            isOneToOne: false;
+            referencedRelation: "invoices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_received_by_fkey";
+            columns: ["received_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_refunded_by_fkey";
+            columns: ["refunded_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      services: {
+        Row: {
+          active: boolean;
+          category: Database["public"]["Enums"]["service_category"];
+          created_at: string;
+          id: number;
+          name: string;
+          price: number;
+        };
+        Insert: {
+          active?: boolean;
+          category: Database["public"]["Enums"]["service_category"];
+          created_at?: string;
+          id?: never;
+          name: string;
+          price: number;
+        };
+        Update: {
+          active?: boolean;
+          category?: Database["public"]["Enums"]["service_category"];
+          created_at?: string;
+          id?: never;
+          name?: string;
+          price?: number;
+        };
+        Relationships: [];
+      };
       staff: {
         Row: {
           active: boolean;
@@ -176,12 +1061,342 @@ export type Database = {
         };
         Relationships: [];
       };
+      stock_movements: {
+        Row: {
+          batch_id: string | null;
+          change: number;
+          drug_id: number;
+          id: number;
+          moved_at: string;
+          moved_by: string | null;
+          note: string | null;
+          reason: string;
+          ref_id: string | null;
+        };
+        Insert: {
+          batch_id?: string | null;
+          change: number;
+          drug_id: number;
+          id?: never;
+          moved_at?: string;
+          moved_by?: string | null;
+          note?: string | null;
+          reason: string;
+          ref_id?: string | null;
+        };
+        Update: {
+          batch_id?: string | null;
+          change?: number;
+          drug_id?: number;
+          id?: never;
+          moved_at?: string;
+          moved_by?: string | null;
+          note?: string | null;
+          reason?: string;
+          ref_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_batch_id_fkey";
+            columns: ["batch_id"];
+            isOneToOne: false;
+            referencedRelation: "drug_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stock_movements_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drug_stock";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stock_movements_drug_id_fkey";
+            columns: ["drug_id"];
+            isOneToOne: false;
+            referencedRelation: "drugs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "stock_movements_moved_by_fkey";
+            columns: ["moved_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ward_notes: {
+        Row: {
+          admission_id: string;
+          bp_diastolic: number | null;
+          bp_systolic: number | null;
+          dose: string | null;
+          id: string;
+          kind: string;
+          medication: string | null;
+          note: string | null;
+          pulse: number | null;
+          recorded_at: string;
+          recorded_by: string | null;
+          resp_rate: number | null;
+          spo2: number | null;
+          temperature: number | null;
+        };
+        Insert: {
+          admission_id: string;
+          bp_diastolic?: number | null;
+          bp_systolic?: number | null;
+          dose?: string | null;
+          id?: string;
+          kind: string;
+          medication?: string | null;
+          note?: string | null;
+          pulse?: number | null;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          resp_rate?: number | null;
+          spo2?: number | null;
+          temperature?: number | null;
+        };
+        Update: {
+          admission_id?: string;
+          bp_diastolic?: number | null;
+          bp_systolic?: number | null;
+          dose?: string | null;
+          id?: string;
+          kind?: string;
+          medication?: string | null;
+          note?: string | null;
+          pulse?: number | null;
+          recorded_at?: string;
+          recorded_by?: string | null;
+          resp_rate?: number | null;
+          spo2?: number | null;
+          temperature?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ward_notes_admission_id_fkey";
+            columns: ["admission_id"];
+            isOneToOne: false;
+            referencedRelation: "admissions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ward_notes_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      wards: {
+        Row: {
+          active: boolean;
+          daily_rate: number;
+          id: number;
+          name: string;
+          sort: number;
+        };
+        Insert: {
+          active?: boolean;
+          daily_rate: number;
+          id?: never;
+          name: string;
+          sort?: number;
+        };
+        Update: {
+          active?: boolean;
+          daily_rate?: number;
+          id?: never;
+          name?: string;
+          sort?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: {
-      [_ in never]: never;
+      drug_stock: {
+        Row: {
+          active: boolean | null;
+          expired_on_hand: number | null;
+          form: string | null;
+          id: number | null;
+          name: string | null;
+          next_expiry: string | null;
+          on_hand: number | null;
+          reorder_level: number | null;
+          selling_price: number | null;
+          strength: string | null;
+          unit: string | null;
+        };
+        Relationships: [];
+      };
+      invoice_overview: {
+        Row: {
+          balance: number | null;
+          claim_status: Database["public"]["Enums"]["claim_status"] | null;
+          created_at: string | null;
+          created_by: string | null;
+          customer: string | null;
+          customer_name: string | null;
+          hmo_auth_code: string | null;
+          hmo_id: number | null;
+          hmo_name: string | null;
+          id: string | null;
+          number: string | null;
+          paid: number | null;
+          patient_id: string | null;
+          patient_mrn: string | null;
+          payer: Database["public"]["Enums"]["payer_kind"] | null;
+          source: string | null;
+          status: string | null;
+          total: number | null;
+          void_reason: string | null;
+          voided_at: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "invoices_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_hmo_id_fkey";
+            columns: ["hmo_id"];
+            isOneToOne: false;
+            referencedRelation: "hmos";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_patient_id_fkey";
+            columns: ["patient_id"];
+            isOneToOne: false;
+            referencedRelation: "patients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
+      add_invoice_items: {
+        Args: { p_invoice_id: string; p_items: Json };
+        Returns: undefined;
+      };
+      adjust_stock: {
+        Args: {
+          p_batch_id: string;
+          p_change: number;
+          p_note: string;
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
+      admit_patient: {
+        Args: {
+          p_attending_doctor: string;
+          p_bed_id: number;
+          p_hmo_auth_code?: string;
+          p_patient_id: string;
+          p_payer?: Database["public"]["Enums"]["payer_kind"];
+          p_reason: string;
+        };
+        Returns: {
+          admission_id: string;
+          number: string;
+        }[];
+      };
+      cancel_lab_order: {
+        Args: { p_order_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      collect_lab_sample: { Args: { p_order_id: string }; Returns: undefined };
+      create_invoice: {
+        Args: {
+          p_hmo_auth_code?: string;
+          p_items: Json;
+          p_patient_id: string;
+          p_payer?: Database["public"]["Enums"]["payer_kind"];
+        };
+        Returns: string;
+      };
+      create_lab_order: {
+        Args: {
+          p_clinical_notes?: string;
+          p_hmo_auth_code?: string;
+          p_patient_id: string;
+          p_payer?: Database["public"]["Enums"]["payer_kind"];
+          p_requested_by: string;
+          p_test_ids: number[];
+        };
+        Returns: {
+          number: string;
+          order_id: string;
+        }[];
+      };
+      discharge_patient: {
+        Args: { p_admission_id: string; p_outcome: string; p_summary: string };
+        Returns: undefined;
+      };
+      dispense: {
+        Args: {
+          p_customer_name: string;
+          p_hmo_auth_code?: string;
+          p_items: Json;
+          p_patient_id: string;
+          p_payer?: Database["public"]["Enums"]["payer_kind"];
+          p_prescriber: string;
+        };
+        Returns: {
+          dispensation_id: string;
+          invoice_id: string;
+          number: string;
+        }[];
+      };
+      enter_lab_results: {
+        Args: { p_order_id: string; p_results: Json };
+        Returns: undefined;
+      };
       log_patient_view: { Args: { patient_id: string }; Returns: undefined };
+      receive_stock: {
+        Args: {
+          p_batch_no: string;
+          p_cost_price?: number;
+          p_drug_id: number;
+          p_expiry: string;
+          p_quantity: number;
+          p_supplier?: string;
+        };
+        Returns: string;
+      };
+      record_payment: {
+        Args: {
+          p_amount: number;
+          p_invoice_id: string;
+          p_method: Database["public"]["Enums"]["payment_method"];
+          p_reference?: string;
+        };
+        Returns: {
+          payment_id: string;
+          receipt_no: string;
+        }[];
+      };
+      refund_payment: {
+        Args: { p_payment_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      release_lab_order: { Args: { p_order_id: string }; Returns: undefined };
+      set_claim_status: {
+        Args: {
+          p_invoice_ids: string[];
+          p_status: Database["public"]["Enums"]["claim_status"];
+        };
+        Returns: number;
+      };
       staff_directory: {
         Args: never;
         Returns: {
@@ -195,8 +1410,29 @@ export type Database = {
           role: Database["public"]["Enums"]["staff_role"];
         }[];
       };
+      transfer_bed: {
+        Args: { p_admission_id: string; p_bed_id: number };
+        Returns: undefined;
+      };
+      void_invoice: {
+        Args: { p_invoice_id: string; p_reason: string };
+        Returns: undefined;
+      };
     };
     Enums: {
+      claim_status: "unclaimed" | "claimed" | "paid";
+      payer_kind: "patient" | "hmo";
+      payment_method: "cash" | "transfer" | "pos" | "paystack" | "hmo";
+      service_category:
+        | "registration"
+        | "consultation"
+        | "procedure"
+        | "imaging"
+        | "nursing"
+        | "laboratory"
+        | "pharmacy"
+        | "ward"
+        | "other";
       staff_role:
         "admin" | "doctor" | "nurse" | "front_desk" | "cashier" | "pharmacist" | "lab_scientist" | "accountant";
     };
@@ -316,6 +1552,20 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      claim_status: ["unclaimed", "claimed", "paid"],
+      payer_kind: ["patient", "hmo"],
+      payment_method: ["cash", "transfer", "pos", "paystack", "hmo"],
+      service_category: [
+        "registration",
+        "consultation",
+        "procedure",
+        "imaging",
+        "nursing",
+        "laboratory",
+        "pharmacy",
+        "ward",
+        "other",
+      ],
       staff_role: ["admin", "doctor", "nurse", "front_desk", "cashier", "pharmacist", "lab_scientist", "accountant"],
     },
   },
