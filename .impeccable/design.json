@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T14:59:33.008594Z",
+  "title": "Design System: Tent of Life",
+  "extensions": {
+    "colorMeta": {
+      "clinical-blue": {
+        "role": "primary",
+        "displayName": "Clinical Blue",
+        "canonical": "oklch(0.52 0.18 256)",
+        "tonalRamp": [
+          "oklch(0.15 0.036 256)",
+          "oklch(0.25 0.072 256)",
+          "oklch(0.35 0.108 256)",
+          "oklch(0.45 0.144 256)",
+          "oklch(0.55 0.18 256)",
+          "oklch(0.7 0.126 256)",
+          "oklch(0.85 0.072 256)",
+          "oklch(0.95 0.036 256)"
+        ]
+      },
+      "brand-yellow": {
+        "role": "secondary",
+        "displayName": "Tent Yellow",
+        "canonical": "oklch(0.86 0.165 88)",
+        "tonalRamp": [
+          "oklch(0.15 0.033 88)",
+          "oklch(0.25 0.066 88)",
+          "oklch(0.35 0.099 88)",
+          "oklch(0.45 0.132 88)",
+          "oklch(0.55 0.165 88)",
+          "oklch(0.7 0.116 88)",
+          "oklch(0.85 0.066 88)",
+          "oklch(0.95 0.033 88)"
+        ]
+      },
+      "alarm-red": {
+        "role": "tertiary",
+        "displayName": "Alarm Red",
+        "canonical": "oklch(0.56 0.2 25)",
+        "tonalRamp": [
+          "oklch(0.15 0.04 25)",
+          "oklch(0.25 0.08 25)",
+          "oklch(0.35 0.12 25)",
+          "oklch(0.45 0.16 25)",
+          "oklch(0.55 0.2 25)",
+          "oklch(0.7 0.14 25)",
+          "oklch(0.85 0.08 25)",
+          "oklch(0.95 0.04 25)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(0.21 0.012 255)",
+        "tonalRamp": [
+          "oklch(0.15 0.002 256)",
+          "oklch(0.25 0.005 256)",
+          "oklch(0.35 0.007 256)",
+          "oklch(0.45 0.01 256)",
+          "oklch(0.55 0.012 256)",
+          "oklch(0.7 0.008 256)",
+          "oklch(0.85 0.005 256)",
+          "oklch(0.95 0.002 256)"
+        ]
+      },
+      "cool-panel": {
+        "role": "neutral",
+        "displayName": "Cool Panel",
+        "canonical": "oklch(0.982 0.003 256)"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.918 0.005 256)"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles and the Today greeting."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and panel headings."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Queue counts and the payments total; never larger."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything else, including table cells."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table headers, secondary lines, metadata."
+      },
+      "identifier": {
+        "displayName": "Identifier",
+        "purpose": "MRNs, enrollee IDs and receipt numbers only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 1px 2px oklch(0.21 0.02 256 / 0.06), 0 8px 24px -6px oklch(0.21 0.02 256 / 0.14)",
+        "purpose": "Menus, popovers, the command palette."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "150ms ease-out (Tailwind transition-colors)",
+        "purpose": "Hover and selection colour changes; no page-load choreography."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in a region.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Register patient</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:none;border-radius:6.4px;background:oklch(0.52 0.18 256);color:#fff;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-primary:hover{background:oklch(0.47 0.17 256)}.ds-btn-primary:focus-visible{outline:2px solid oklch(0.52 0.18 256);outline-offset:2px}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions such as Call or WhatsApp.",
+      "html": "<button class=\"ds-btn-outline\">WhatsApp</button>",
+      "css": ".ds-btn-outline{height:32px;padding:0 10px;border:1px solid oklch(0.918 0.005 256);border-radius:6.4px;background:#fff;color:oklch(0.21 0.012 255);font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-outline:hover{background:oklch(0.967 0.004 256)}.ds-btn-outline:focus-visible{outline:2px solid oklch(0.52 0.18 256);outline-offset:2px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filter field with a leading icon.",
+      "html": "<label class=\"ds-input\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Filter by name, MRN or phone\"></label>",
+      "css": ".ds-input{display:flex;align-items:center;gap:8px;height:36px;width:320px;padding:0 12px;border:1px solid oklch(0.888 0.006 256);border-radius:6.4px;background:#fff;color:oklch(0.5 0.012 256)}.ds-input:focus-within{outline:2px solid oklch(0.52 0.18 256);outline-offset:2px}.ds-input input{border:none;outline:none;flex:1;font:400 14px Inter,system-ui,sans-serif;color:oklch(0.21 0.012 255);background:transparent}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Segmented filter with a count; active state uses the selection wash.",
+      "html": "<button class=\"ds-chip ds-chip-on\">All <span>64</span></button><button class=\"ds-chip\">Owing <span>14</span></button>",
+      "css": ".ds-chip{height:32px;padding:0 12px;border:1px solid transparent;border-radius:6.4px;background:transparent;color:oklch(0.5 0.012 256);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}.ds-chip span{font-size:12px;font-variant-numeric:tabular-nums;margin-left:4px}.ds-chip:hover{background:oklch(0.967 0.004 256);color:oklch(0.21 0.012 255)}.ds-chip-on{background:oklch(0.955 0.012 256);border-color:oklch(0.52 0.18 256 / .3);color:oklch(0.27 0.03 256)}.ds-chip-on span{color:oklch(0.52 0.18 256)}"
+    },
+    {
+      "name": "Sidebar Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Module navigation; active item gets the selection wash.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-on\">Today</a><a>Patients</a><a>Laboratory<b>1</b></a></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:240px;padding:8px;background:oklch(0.982 0.003 256)}.ds-nav a{display:flex;align-items:center;height:32px;padding:0 8px;border-radius:6.4px;color:oklch(0.32 0.012 256);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}.ds-nav a:hover{background:oklch(0.945 0.008 256)}.ds-nav .ds-nav-on{background:oklch(0.945 0.008 256);color:oklch(0.21 0.012 255);font-weight:600}.ds-nav b{margin-left:auto;min-width:20px;height:20px;border-radius:999px;background:oklch(0.97 0.02 25);color:oklch(0.56 0.2 25);font:500 12px/20px Inter,sans-serif;text-align:center}"
+    },
+    {
+      "name": "Demo Data Label",
+      "kind": "chip",
+      "refersTo": "demo-label",
+      "description": "Marks invented data until the database is connected.",
+      "html": "<span class=\"ds-demo\">Demo data</span>",
+      "css": ".ds-demo{display:inline-block;padding:2px 10px;border:1px dashed oklch(0.86 0.165 88);border-radius:999px;background:oklch(0.97 0.05 95);color:oklch(0.42 0.09 75);font:500 12px Inter,system-ui,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Ward",
+    "overview": "A well-run ward is quiet. Everything has a place, nothing shouts, and when something is wrong it is obvious at once. This system is the category standard, played straight: a white, hairline-ruled working tool at the finish level of Linear and Notion, where Tent of Life's blue does the work and its yellow is saved for the moments that matter.\n\nDensity is a feature. Staff work through queues on desktops, tablets and phones, so screens favour 40 px table rows, compact panels and figures set in tabular numerals over decorative space. Colour carries meaning, not mood: blue is action, selection and focus; yellow is the brand mark, highlights and \"getting tight\"; red is only for money owed, allergies and critical results.",
+    "keyCharacteristics": [
+      "White work surfaces with a faintly cool second layer for the sidebar.",
+      "One clinical blue for every primary action, selection and focus ring.",
+      "Brand yellow as a wash for highlights and warnings, never as text on white.",
+      "Inter with tabular numerals for every figure and naira amount; Geist Mono only for MRNs and IDs.",
+      "Hairline borders and dividers instead of shadows; shadows only on floating layers."
+    ],
+    "rules": [
+      {
+        "name": "The One Blue Rule",
+        "body": "Blue is reserved for action, selection and focus. If something blue cannot be clicked or isn't selected, it should not be blue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Yellow Means Something Rule",
+        "body": "Yellow appears only on the brand mark, a highlight or a warning. Never as decoration and never as text on white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red Is Money or Medicine Rule",
+        "body": "Red marks money owed, allergies, critical results and errors, and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every number a person compares (counts, naira, times, phone numbers, bed counts) is set with tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is For Codes Rule",
+        "body": "Geist Mono is used only for identifiers a person reads or copies character by character. Never for headings, labels or decoration.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Page Rule",
+        "body": "Nothing that sits in the page flow casts a shadow. If a panel needs to stand out, give it a border or a wash.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set every comparable number in tabular numerals.",
+      "**Do** keep clinical blue for action, selection and focus only.",
+      "**Do** say what happens next in empty states and errors (\"Check the spelling, or search by phone number or MRN\").",
+      "**Do** label demo or sample data visibly until real data is connected.",
+      "**Do** give every interactive element hover, focus, disabled and loading states, with skeletons instead of spinners for loading content."
+    ],
+    "donts": [
+      "**Don't** use yellow as text on white, or as decoration.",
+      "**Don't** add shadows to panels in the page flow.",
+      "**Don't** nest a bordered panel inside another bordered panel.",
+      "**Don't** use a big-number \"hero metric\" block; figures stay at 1.875rem or smaller and sit inside working panels.",
+      "**Don't** use more than one primary button in a screen region."
+    ]
+  }
+}

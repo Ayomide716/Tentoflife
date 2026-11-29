@@ -2,19 +2,19 @@
 
 A custom clinic management and medical records system built for **Tent of Life**, a single clinic in Nigeria. It is built to feel premium: fast, calm, precise, and a pleasure to use for a full shift.
 
-> Status: planning. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
+> Status: Phase 0 in progress. App shell, design system, Today and a demo Patients list are built; Supabase auth, roles and the database come next. Appointments/scheduling and the doctor's consultation module come in a later phase (see **Later**).
 
 ---
 
 ## 1. What we're building first
 
-| Module | What it covers |
-|---|---|
+| Module                 | What it covers                                                                                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Patients & records** | Registration, MRN, demographics, next of kin, HMO/insurance details, allergies and history, documents and uploads, a full patient timeline, and global search by MRN, name or phone |
-| **Billing & payments** | Service and price catalogue, invoices, deposits, receipts, part-payments, refunds, HMO claims and authorisation codes, and Paystack/Flutterwave links and POS |
-| **Pharmacy** | Drug catalogue, stock by batch and expiry, suppliers and purchase orders, dispensing against a prescription or as a walk-in sale, low-stock and expiry alerts |
-| **Laboratory** | Test catalogue with reference ranges, orders, sample collection and tracking, result entry and approval, branded PDF reports sent over WhatsApp or email |
-| **IPD (in-patient)** | Wards and beds board, admission, transfers, nursing notes and vitals, medication administration, daily charges, discharge summary |
+| **Billing & payments** | Service and price catalogue, invoices, deposits, receipts, part-payments, refunds, HMO claims and authorisation codes, and Paystack/Flutterwave links and POS                       |
+| **Pharmacy**           | Drug catalogue, stock by batch and expiry, suppliers and purchase orders, dispensing against a prescription or as a walk-in sale, low-stock and expiry alerts                       |
+| **Laboratory**         | Test catalogue with reference ranges, orders, sample collection and tracking, result entry and approval, branded PDF reports sent over WhatsApp or email                            |
+| **IPD (in-patient)**   | Wards and beds board, admission, transfers, nursing notes and vitals, medication administration, daily charges, discharge summary                                                   |
 
 **Gap to resolve:** without the Consultation module, prescriptions and lab orders have no doctor-side origin. For v1, the pharmacy enters prescriptions directly and reception or the lab creates lab orders. When Consultation ships, it becomes the source of both.
 
@@ -43,7 +43,7 @@ A custom clinic management and medical records system built for **Tent of Life**
 
 ## 4. Design direction
 
-The product is a tool people use for eight hours straight, so premium means **precision and restraint** (Impeccable's *Operate* mode), not decoration.
+The product is a tool people use for eight hours straight, so premium means **precision and restraint** (Impeccable's _Operate_ mode), not decoration.
 
 - **One design system, written down first:** `DESIGN.md` via `/impeccable init`. It covers tokens (colour, type scale, spacing, radius, elevation), states, and density.
 - **Typography:** one high-quality sans with tabular numbers for money and lab values (e.g. Inter Display / Geist), plus a mono for IDs.
@@ -56,14 +56,14 @@ The product is a tool people use for eight hours straight, so premium means **pr
 
 ## 5. Performance & quality budgets
 
-| Metric | Target |
-|---|---|
-| LCP (app shell, 4G) | < 1.5 s |
-| INP | < 100 ms |
-| First-load JS per route | < 150 KB gzipped |
-| Patient search response | < 150 ms p95 |
-| Accessibility | WCAG 2.2 AA; full keyboard use |
-| Test coverage | every money calculation and stock movement unit-tested; e2e on each module's main flow |
+| Metric                  | Target                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------- |
+| LCP (app shell, 4G)     | < 1.5 s                                                                                |
+| INP                     | < 100 ms                                                                               |
+| First-load JS per route | < 150 KB gzipped                                                                       |
+| Patient search response | < 150 ms p95                                                                           |
+| Accessibility           | WCAG 2.2 AA; full keyboard use                                                         |
+| Test coverage           | every money calculation and stock movement unit-tested; e2e on each module's main flow |
 
 ## 6. Build phases
 
@@ -92,14 +92,14 @@ Import existing patient records, staff training, a printed quick-reference guide
 
 ## 7. Installed Claude Code skills (`.claude/skills/`)
 
-| Skill | Source | Used for |
-|---|---|---|
-| `impeccable` | pbakaus/impeccable | design system, critique, audit, polish |
-| `design-taste-frontend` | Leonxlnx/taste-skill | the clinic's public website (optional) |
-| `emil-design-eng`, `animate`, `review-animations`, `improve-animations`, `animation-performance`, `choreograph`, `find-animation-opportunities`, `apple-design`, `gestures`, `animation-vocabulary`, `pick-ui-library`, `learn-taste`, `break-ui` | emilkowalski/skills | motion and interaction craft |
-| `ui-ux-pro-max`, `design-system`, `ui-styling` | nextlevelbuilder/ui-ux-pro-max-skill | palettes, type pairings, shadcn/Tailwind styling |
-| `react-best-practices`, `composition-patterns`, `react-view-transitions`, `web-design-guidelines`, `vercel-optimize`, `writing-guidelines` | vercel-labs/agent-skills | React/Next.js performance, UI guidelines, copy |
-| `webapp-testing` | anthropics/skills | Playwright checks of the running app |
+| Skill                                                                                                                                                                                                                                             | Source                               | Used for                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------ |
+| `impeccable`                                                                                                                                                                                                                                      | pbakaus/impeccable                   | design system, critique, audit, polish           |
+| `design-taste-frontend`                                                                                                                                                                                                                           | Leonxlnx/taste-skill                 | the clinic's public website (optional)           |
+| `emil-design-eng`, `animate`, `review-animations`, `improve-animations`, `animation-performance`, `choreograph`, `find-animation-opportunities`, `apple-design`, `gestures`, `animation-vocabulary`, `pick-ui-library`, `learn-taste`, `break-ui` | emilkowalski/skills                  | motion and interaction craft                     |
+| `ui-ux-pro-max`, `design-system`, `ui-styling`                                                                                                                                                                                                    | nextlevelbuilder/ui-ux-pro-max-skill | palettes, type pairings, shadcn/Tailwind styling |
+| `react-best-practices`, `composition-patterns`, `react-view-transitions`, `web-design-guidelines`, `vercel-optimize`, `writing-guidelines`                                                                                                        | vercel-labs/agent-skills             | React/Next.js performance, UI guidelines, copy   |
+| `webapp-testing`                                                                                                                                                                                                                                  | anthropics/skills                    | Playwright checks of the running app             |
 
 ## 8. Decisions & open questions
 

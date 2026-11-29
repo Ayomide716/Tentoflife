@@ -46,6 +46,8 @@ Built for one hospital, not a generic SaaS product. It fits Tent of Life's own w
 
 - Name: **Tent of Life**.
 - Brand colours: **white, blue, and yellow** (binding). No logo supplied yet.
+- Visual direction (chosen by the user): **the clean medical standard, played straight**. White, one blue accent, yellow for highlights and warnings only. No themed motif or ornament.
+- Craft bar: **Linear** (speed, keyboard-first, crisp and quiet) and **Vercel / Notion** (minimal white UI, excellent typography, generous space).
 
 ## Evidence on Hand
 
