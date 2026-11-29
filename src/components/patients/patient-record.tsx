@@ -2,11 +2,22 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, BedDouble, FlaskConical, MessageCircle, Pencil, Phone, Pill, ReceiptText } from "lucide-react";
+import {
+  ArrowLeft,
+  BedDouble,
+  FlaskConical,
+  MessageCircle,
+  Pencil,
+  Phone,
+  Pill,
+  ReceiptText,
+  Stethoscope,
+} from "lucide-react";
 import { INVOICE_STATUS, LAB_STATUS, StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
 import { logPatientView } from "@/lib/actions/patients";
 import type { Invoice } from "@/lib/billing";
+import type { ConsultationRow } from "@/lib/consultations";
 import { formatDate, formatDateTime, formatNaira } from "@/lib/format";
 import type { LabOrderRow } from "@/lib/lab";
 import type { PatientRecord } from "@/lib/patients";
@@ -34,6 +45,7 @@ export function PatientRecordView({
   labOrders,
   dispensations,
   admissions,
+  consultations,
   can,
 }: {
   patient: PatientRecord;
@@ -42,6 +54,7 @@ export function PatientRecordView({
   labOrders: LabOrderRow[];
   dispensations: DispensationRow[];
   admissions: Admission[];
+  consultations: ConsultationRow[];
   can: Record<Permission, boolean>;
 }) {
   const [editing, setEditing] = React.useState(false);
@@ -106,8 +119,12 @@ export function PatientRecordView({
         </div>
       </div>
 
-      <nav aria-label="Start something for this patient" className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav
+        aria-label="Start something for this patient"
+        className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+      >
         {[
+          { show: can.consult, href: `/consultations?new=1&${q}`, icon: Stethoscope, label: "Consultation" },
           { show: can.createBills, href: `/billing?new=1&${q}`, icon: ReceiptText, label: "New bill" },
           { show: can.orderLab, href: `/laboratory?new=1&${q}`, icon: FlaskConical, label: "Order tests" },
           { show: can.pharmacy, href: `/pharmacy?dispense=1&${q}`, icon: Pill, label: "Dispense" },
@@ -128,6 +145,34 @@ export function PatientRecordView({
 
       <div className="grid gap-8 lg:grid-cols-3">
         <div className="space-y-8 lg:col-span-2">
+          <Section title="Consultations">
+            {consultations.length === 0 ? (
+              <Empty>No consultations yet.</Empty>
+            ) : (
+              <ul className="divide-y">
+                {consultations.slice(0, 10).map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/consultations/${c.id}`}
+                      className="flex items-start gap-3 px-4 py-2.5 hover:bg-muted/50"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{c.diagnosis ?? c.complaint}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {formatDate(c.createdAt)}
+                          {c.doctor ? ` · ${c.doctor}` : ""}
+                        </span>
+                      </span>
+                      <StatusChip tone={c.status === "open" ? "info" : "neutral"}>
+                        {c.status === "open" ? "Open" : "Closed"}
+                      </StatusChip>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
           <Section title="Bills" meta={owing.length ? `${owing.length} owing` : undefined}>
             {invoices.length === 0 ? (
               <Empty>No bills yet.</Empty>

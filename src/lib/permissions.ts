@@ -13,6 +13,11 @@ const RULES = {
   labResults: ["lab_scientist"],
   cancelLab: ["lab_scientist", "doctor"],
   wards: ["doctor", "nurse"],
+  consult: ["doctor", "nurse"],
+  prescribe: ["doctor"],
+  closeConsult: ["doctor"],
+  purchasing: ["pharmacist", "accountant"],
+  reports: ["accountant"],
   importPatients: ["front_desk"],
   registerPatients: ["admin", "doctor", "nurse", "front_desk", "cashier", "pharmacist", "lab_scientist", "accountant"],
 } satisfies Record<string, StaffRole[]>;

@@ -5,6 +5,7 @@ import { PatientRecordView } from "@/components/patients/patient-record";
 import { TableSkeleton } from "@/components/table-skeleton";
 import { requireStaff } from "@/lib/auth";
 import { listInvoices } from "@/lib/billing";
+import { listConsultations } from "@/lib/consultations";
 import { listLabOrders } from "@/lib/lab";
 import { getPatientByMrn, listHmos } from "@/lib/patients";
 import { permissionsFor } from "@/lib/permissions";
@@ -19,11 +20,12 @@ async function Record({ params }: { params: PageProps<"/patients/[mrn]">["params
   if (!/^TOL-\d{6}$/.test(decoded)) notFound();
   const [staff, patient, hmos] = await Promise.all([requireStaff(), getPatientByMrn(decoded), listHmos()]);
   if (!patient) notFound();
-  const [invoices, labOrders, dispensations, admissions] = await Promise.all([
+  const [invoices, labOrders, dispensations, admissions, consultations] = await Promise.all([
     listInvoices({ patientId: patient.id, status: "all", limit: 100 }),
     listLabOrders({ patientId: patient.id, limit: 50 }),
     listDispensations({ patientId: patient.id, limit: 50 }),
     listAdmissions(patient.id),
+    listConsultations({ patientId: patient.id, limit: 30 }),
   ]);
   return (
     <PatientRecordView
@@ -33,6 +35,7 @@ async function Record({ params }: { params: PageProps<"/patients/[mrn]">["params
       labOrders={labOrders}
       dispensations={dispensations}
       admissions={admissions}
+      consultations={consultations}
       can={permissionsFor(staff.role)}
     />
   );

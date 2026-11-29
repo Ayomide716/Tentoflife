@@ -8,6 +8,8 @@ export default function PharmacyLayout({ children }: LayoutProps<"/pharmacy">) {
       <ModuleTabs
         tabs={[
           { href: "/pharmacy", label: "Stock", exact: true },
+          { href: "/pharmacy/prescriptions", label: "Prescriptions" },
+          { href: "/pharmacy/orders", label: "Purchase orders" },
           { href: "/pharmacy/dispensed", label: "Dispensed" },
         ]}
       />

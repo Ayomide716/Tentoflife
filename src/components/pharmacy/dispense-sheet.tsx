@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { dispensePrescription } from "@/lib/actions/consultations";
 import { dispenseDrugs } from "@/lib/actions/pharmacy";
+import type { PendingPrescription } from "@/lib/consultations";
 import { formatNaira } from "@/lib/format";
 import type { DrugStock } from "@/lib/pharmacy";
 import { cn } from "@/lib/utils";
@@ -24,17 +26,24 @@ export function DispenseSheet({
   onOpenChange,
   stock,
   initialPatient,
+  prescription = null,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   stock: DrugStock[];
   initialPatient: PickedPatient | null;
+  prescription?: PendingPrescription | null;
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 sm:max-w-xl">
+      <SheetContent className="gap-0 sm:max-w-xl">
         {open ? (
-          <DispenseForm stock={stock} initialPatient={initialPatient} onDone={() => onOpenChange(false)} />
+          <DispenseForm
+            stock={stock}
+            initialPatient={prescription ? prescription.patient : initialPatient}
+            prescription={prescription}
+            onDone={() => onOpenChange(false)}
+          />
         ) : null}
       </SheetContent>
     </Sheet>
@@ -44,20 +53,29 @@ export function DispenseSheet({
 function DispenseForm({
   stock,
   initialPatient,
+  prescription,
   onDone,
 }: {
   stock: DrugStock[];
   initialPatient: PickedPatient | null;
+  prescription: PendingPrescription | null;
   onDone: () => void;
 }) {
   const router = useRouter();
   const [mode, setMode] = React.useState<"patient" | "walkin">("patient");
   const [patient, setPatient] = React.useState<PickedPatient | null>(initialPatient);
   const [walkIn, setWalkIn] = React.useState("");
-  const [prescriber, setPrescriber] = React.useState("");
+  const [prescriber, setPrescriber] = React.useState(prescription?.doctor ?? "");
   const [payer, setPayer] = React.useState<"patient" | "hmo">(initialPatient?.hmo ? "hmo" : "patient");
   const [auth, setAuth] = React.useState("");
-  const [lines, setLines] = React.useState<Line[]>([]);
+  const [lines, setLines] = React.useState<Line[]>(() =>
+    (prescription?.items ?? []).flatMap((i) => {
+      const drug = stock.find((d) => d.id === i.drugId);
+      return drug
+        ? [{ key: crypto.randomUUID(), drug, quantity: String(i.quantity), instructions: i.instructions }]
+        : [];
+    }),
+  );
   const [q, setQ] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [pending, start] = React.useTransition();
@@ -85,6 +103,20 @@ function DispenseForm({
     if (!lines.length) return setError("Add at least one drug.");
     if (lines.some((l) => !(Number(l.quantity) > 0))) return setError("Enter a quantity for every drug.");
     start(async () => {
+      if (prescription) {
+        const r = await dispensePrescription({
+          prescriptionId: prescription.id,
+          payer,
+          authCode: auth,
+          items: lines.map((l) => ({ drugId: l.drug.id, quantity: Number(l.quantity), instructions: l.instructions })),
+        }).catch(() => null);
+        if (!r) return setError("Couldn't reach the server. Try again.");
+        if (!r.ok) return setError(r.error);
+        toast.success(`Dispensed (${r.data.number}). Bill sent to the cashier.`, {
+          action: { label: "Open bill", onClick: () => router.push(`/billing/${r.data.invoiceId}`) },
+        });
+        return onDone();
+      }
       const r = await dispenseDrugs({
         patientId: mode === "patient" ? patient!.id : null,
         customerName: mode === "walkin" ? walkIn : undefined,
@@ -111,7 +143,18 @@ function DispenseForm({
         </SheetDescription>
       </SheetHeader>
       <div className="flex-1 space-y-5 overflow-y-auto p-5">
-        <div className="flex rounded-md border p-0.5 text-[0.8125rem]" role="radiogroup" aria-label="Customer">
+        {prescription ? (
+          <div className="rounded-md border bg-info-soft px-3 py-2 text-[0.8125rem]">
+            Prescribed by <span className="font-medium">{prescription.doctor ?? "a doctor"}</span>
+            {prescription.diagnosis ? ` for ${prescription.diagnosis}` : ""}. Change quantities if stock is short.
+            {prescription.notes ? <span className="mt-1 block">Note: {prescription.notes}</span> : null}
+          </div>
+        ) : null}
+        <div
+          className={cn("flex rounded-md border p-0.5 text-[0.8125rem]", prescription && "hidden")}
+          role="radiogroup"
+          aria-label="Customer"
+        >
           {(
             [
               ["patient", "Registered patient"],
@@ -135,7 +178,7 @@ function DispenseForm({
         </div>
         {mode === "patient" ? (
           <>
-            <div className="space-y-1.5">
+            <div className={cn("space-y-1.5", prescription && "pointer-events-none")}>
               <Label htmlFor="patient">Patient</Label>
               <PatientPicker
                 value={patient}

@@ -41,7 +41,11 @@ function AddStaffForm({ onCancel, onCreated }: { onCancel: () => void; onCreated
     startTransition(async () => {
       const result = await addStaff({ fullName, email, role }).catch(() => null);
       if (!result) return setError({ message: "Couldn't reach the server. Check your connection and try again." });
-      if (!result.ok) return setError({ message: result.error, field: "field" in result ? result.field : undefined });
+      if (!result.ok)
+        return setError({
+          message: result.error,
+          field: "field" in result ? (result.field as string | undefined) : undefined,
+        });
       onCreated(result.data);
     });
   };
