@@ -39,3 +39,34 @@ export async function signOut() {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+export type SetPasswordState = { error?: string };
+
+const NewPassword = z
+  .object({
+    password: z.string().min(10, "Use at least 10 characters."),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { message: "The two passwords don't match.", path: ["confirm"] });
+
+export async function setPassword(_prev: SetPasswordState, formData: FormData): Promise<SetPasswordState> {
+  const parsed = NewPassword.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims) redirect("/login");
+
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+    data: { must_change_password: false },
+  });
+  if (error) {
+    if (error.code === "same_password") return { error: "Choose a password different from your temporary one." };
+    if (error.code === "weak_password") return { error: "That password is too easy to guess. Try a longer one." };
+    return { error: "Couldn't save your password. Check your connection and try again." };
+  }
+  // Refresh so the session no longer carries the "must change password" flag.
+  await supabase.auth.refreshSession();
+  redirect("/");
+}

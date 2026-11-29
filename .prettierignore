@@ -3,3 +3,4 @@
 pnpm-lock.yaml
 src/components/ui
 DESIGN.md
+supabase/functions

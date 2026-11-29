@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, Moon, Sun } from "lucide-react";
+import Link from "next/link";
+import { ChevronsUpDown, KeyRound, LogOut, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import {
   DropdownMenu,
@@ -46,6 +47,12 @@ export function UserMenuClient({ name, role, email }: { name: string; role: stri
             <DropdownMenuItem onSelect={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
               {resolvedTheme === "dark" ? <Sun /> : <Moon />}
               {resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/set-password">
+                <KeyRound />
+                Change password
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => void signOut()}>

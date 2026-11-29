@@ -150,6 +150,7 @@ export type Database = {
         Row: {
           active: boolean;
           created_at: string;
+          email: string;
           full_name: string;
           id: string;
           role: Database["public"]["Enums"]["staff_role"];
@@ -158,6 +159,7 @@ export type Database = {
         Insert: {
           active?: boolean;
           created_at?: string;
+          email: string;
           full_name: string;
           id: string;
           role: Database["public"]["Enums"]["staff_role"];
@@ -166,6 +168,7 @@ export type Database = {
         Update: {
           active?: boolean;
           created_at?: string;
+          email?: string;
           full_name?: string;
           id?: string;
           role?: Database["public"]["Enums"]["staff_role"];
@@ -179,6 +182,19 @@ export type Database = {
     };
     Functions: {
       log_patient_view: { Args: { patient_id: string }; Returns: undefined };
+      staff_directory: {
+        Args: never;
+        Returns: {
+          active: boolean;
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          last_sign_in_at: string;
+          must_change_password: boolean;
+          role: Database["public"]["Enums"]["staff_role"];
+        }[];
+      };
     };
     Enums: {
       staff_role:
